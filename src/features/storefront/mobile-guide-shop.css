@@ -1,0 +1,547 @@
+.sf-mobile-shop {
+  display: none;
+}
+@media (max-width: 650px) {
+  .sf-landing-app {
+    --sf-ink: #eee;
+    --sf-muted: #caccc8;
+    background: #565956;
+    color: #eeeeeb;
+    padding: 12px 12px 86px;
+    min-height: 100svh;
+  }
+  .sf-landing-app > .sf-header,
+  .sf-landing-app > .sf-desktop-main,
+  .sf-landing-app > .sf-footer {
+    display: none;
+  }
+  .sf-landing-app > .sf-skip {
+    display: none;
+  }
+  .sf-mobile-shop {
+    display: block;
+    max-width: 460px;
+    margin-inline: auto;
+  }
+  .sf-mobile-profile {
+    position: relative;
+    padding: 12px 20px 18px;
+    border: 1px solid #858a81;
+    border-radius: 30px;
+    background: linear-gradient(175deg, #303230, #171917 68%, #090b09);
+    box-shadow:
+      inset 0 1px 0 #ffffff16,
+      0 3px 8px #00000020;
+  }
+  .sf-mobile-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .sf-mobile-topline > span {
+    font-size: 10px;
+    letter-spacing: 2.4px;
+    color: #b5b9b1;
+  }
+  .sf-mobile-topline label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #c7cbc3;
+  }
+  .sf-mobile-shop .sf-mobile-topline select {
+    font-size: 10px !important;
+    min-height: 24px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+  .sf-mobile-topline option {
+    background: #22261f;
+  }
+  .sf-mobile-profile-stats {
+    display: grid;
+    grid-template-columns: 1fr 128px 1fr;
+    gap: 8px;
+    align-items: center;
+    direction: ltr;
+    margin-top: 7px;
+  }
+  .sf-mobile-stat {
+    text-align: center;
+    min-width: 0;
+  }
+  .sf-mobile-stat > strong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: -0.6px;
+    color: #d8ddd2;
+  }
+  .sf-mobile-stat > span {
+    display: block;
+    font-size: 10px;
+    color: #a3aa9b;
+    margin-top: 4px;
+  }
+  .sf-mobile-stat > small {
+    display: block;
+    font-size: 7px;
+    color: #a3aa9b;
+  }
+  .sf-mobile-avatar-ring {
+    border: 2px solid #c9cdc7;
+    border-radius: 50%;
+    padding: 4px;
+    box-shadow:
+      0 0 0 4px #ffffff08,
+      inset 0 0 0 1px #8e9785;
+    width: 128px;
+    height: 128px;
+  }
+  .sf-mobile-profile .sf-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #737e66;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .sf-mobile-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 12px;
+  }
+  .sf-mobile-name strong {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .sf-mobile-name > svg {
+    color: #c7cec2;
+  }
+  .sf-mobile-name > svg path:last-child {
+    stroke: #22271e;
+  }
+  .sf-mobile-bio {
+    text-align: center;
+    font-size: 10px;
+    color: #acb1a6;
+    margin-top: 9px !important;
+  }
+  .sf-mobile-bio > span {
+    margin-inline: 4px;
+  }
+  .sf-mobile-profile-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 17px;
+  }
+  .sf-mobile-shop .sf-mobile-profile-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    border: 1px solid #616a55;
+    border-radius: 30px;
+    color: #dce1d7;
+    background: #060905;
+    font-size: 10px;
+    padding: 8px 6px;
+    box-shadow: inset 0 1px 0 #ffffff08;
+  }
+  .sf-mobile-profile-actions button[aria-pressed="true"] {
+    color: #c6e5ad;
+    border-color: #8ca372;
+  }
+  .sf-mobile-product {
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 6px;
+    border: 1px solid #91988b;
+    border-radius: 28px;
+    background: #a6aaa4;
+    box-shadow:
+      0 0 0 3px #30392b25,
+      inset 0 1px 0 #dfe6d655;
+    min-height: 210px;
+  }
+  .sf-mobile-product-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 0;
+    padding: 13px 9px 12px;
+    border-radius: 22px;
+    color: #242c1c;
+    background: linear-gradient(145deg, #c6c9c5, #adb2aa);
+  }
+  .sf-mobile-mini-guide {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .sf-mobile-mini-guide .sf-avatar {
+    display: block;
+    width: 39px;
+    height: 39px;
+    border: 1px solid #728362;
+  }
+  .sf-mobile-mini-guide > span {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 8px;
+    color: #414e35;
+  }
+  .sf-mobile-mini-guide > span > svg path:last-child {
+    stroke: #c7cfc0;
+  }
+  .sf-mobile-product-copy h1 {
+    font:
+      500 15px/1.25 Arial,
+      sans-serif;
+    letter-spacing: -0.4px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+  }
+  .sf-mobile-product-copy > p {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 9px;
+    line-height: 1.5;
+    color: #4b5740;
+    margin-top: 6px !important;
+  }
+  .sf-mobile-product-copy .sf-etsy-unavailable {
+    margin-top: 11px;
+    gap: 3px;
+    width: 100%;
+  }
+  .sf-mobile-shop .sf-mobile-product-copy .sf-button {
+    min-height: 35px;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 30px;
+    padding: 8px 6px;
+    font-size: 10px !important;
+    background: #11170c;
+    border-color: #28301e;
+    color: #e8ecdf;
+    width: 100%;
+    margin-top: 11px;
+  }
+  .sf-mobile-product-copy .sf-etsy-unavailable .sf-button {
+    margin-top: 0;
+  }
+  .sf-mobile-product-copy .sf-button > svg {
+    display: none;
+  }
+  .sf-mobile-product-copy .sf-price-values {
+    font:
+      400 11px/1.2 Arial,
+      sans-serif;
+    gap: 3px;
+    max-width: 80px;
+  }
+  .sf-mobile-product-copy .sf-price-values small {
+    display: none;
+  }
+  .sf-mobile-product-copy .sf-price-values del {
+    font-size: 8px;
+  }
+  .sf-mobile-product-copy .sf-etsy-unavailable small {
+    font-size: 6px;
+    color: #435039;
+  }
+  .sf-mobile-shop .sf-mobile-product-image {
+    display: block;
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    overflow: hidden;
+    min-width: 0;
+    background: #c5b49a;
+  }
+  .sf-mobile-product-image > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 210px;
+    object-fit: cover;
+  }
+  .sf-mobile-product-image > span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #25291ed9;
+    border: 1px solid #d3dfc331;
+    border-radius: 18px;
+    color: #eff2e9;
+    padding: 4px 7px;
+    font-size: 7px;
+    white-space: nowrap;
+  }
+  .sf-mobile-promo {
+    display: grid;
+    grid-template-columns: 1fr 100px;
+    gap: 10px;
+    align-items: center;
+    padding: 17px 17px 15px;
+    margin-top: 12px;
+    border: 1px solid #aab1a2;
+    border-radius: 27px;
+    background: linear-gradient(130deg, #c9cdc7, #aab0a6 65%, #d0d5cb);
+    color: #303e25;
+    box-shadow:
+      inset 0 1px 0 #eaf1e255,
+      0 3px 8px #00000016;
+  }
+  .sf-mobile-promo > div:first-child {
+    min-width: 0;
+  }
+  .sf-mobile-promo-kicker {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 8px;
+    color: #61744f;
+  }
+  .sf-mobile-promo h2 {
+    font:
+      400 17px/1.25 Arial,
+      sans-serif;
+    letter-spacing: -0.45px;
+    margin-top: 10px;
+    max-width: 180px;
+  }
+  .sf-mobile-promo strong {
+    display: block;
+    font: 9px/1.5 monospace;
+    color: #405431;
+    margin-top: 7px;
+  }
+  .sf-mobile-shop .sf-mobile-promo .sf-copy-control {
+    max-width: none;
+    width: fit-content;
+    margin-top: 5px;
+  }
+  .sf-mobile-shop .sf-mobile-promo .sf-copy-control .sf-button {
+    min-height: 30px;
+    border: 0;
+    border-radius: 20px;
+    padding: 5px 9px;
+    background: #3d552c;
+    color: #eff4e8;
+    font-size: 8px !important;
+    gap: 5px;
+  }
+  .sf-mobile-promo .sf-copy-control .sf-button svg {
+    width: 10px;
+  }
+  .sf-mobile-promo-art {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 110px;
+    border-radius: 22px;
+    background: radial-gradient(
+      ellipse at center,
+      #3d492f,
+      #98a08e 32%,
+      #bfc5b8 53%,
+      #a9b3a0
+    );
+    color: #dde3d7;
+    box-shadow: inset 0 0 35px #3a492c25;
+  }
+  .sf-mobile-promo-art svg {
+    filter: drop-shadow(0 7px 3px #32402180);
+  }
+  .sf-mobile-preview-note {
+    margin: 12px 0 0 !important;
+    color: #e2e8d8;
+    text-align: center;
+    font-size: 7px;
+  }
+  .sf-mobile-dock {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    position: fixed;
+    bottom: max(15px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    padding: 7px;
+    border: 1px solid #4e5943;
+    border-radius: 50px;
+    background: #070b04ed;
+    box-shadow: 0 8px 35px #0a11077a;
+    backdrop-filter: blur(15px);
+    direction: ltr;
+  }
+  .sf-mobile-shop .sf-mobile-dock button {
+    display: grid;
+    place-items: center;
+    width: 51px;
+    height: 51px;
+    min-height: 51px;
+    border: 1px solid #333f29;
+    border-radius: 50%;
+    color: #9da891;
+    background: #292e25;
+  }
+  .sf-mobile-dock button[aria-pressed="true"] {
+    color: #e6eedc;
+    background: #6c7463;
+    border-color: #839470;
+  }
+  .sf-mobile-dock button:disabled {
+    opacity: 0.4;
+  }
+  .sf-mobile-empty {
+    padding: 35px;
+    text-align: center;
+  }
+  .sf-mobile-dialog {
+    position: fixed;
+    inset: 0;
+    width: calc(100% - 32px);
+    max-width: 420px;
+    max-height: calc(100dvh - 70px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid #939f82;
+    border-radius: 24px;
+    color: #ecf0e6;
+    background: #20291a;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sf-mobile-dialog::backdrop {
+    background: #060d05a8;
+    backdrop-filter: blur(8px);
+  }
+  .sf-mobile-dialog > img {
+    display: block;
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+  }
+  .sf-mobile-dialog .sf-mobile-dialog-close {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    display: grid;
+    place-items: center;
+    z-index: 1;
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+    border: 1px solid #dae5ce61;
+    border-radius: 50%;
+    color: #eef3e7;
+    background: #121b0dda;
+  }
+  .sf-mobile-dialog-copy {
+    padding: 23px;
+  }
+  .sf-mobile-dialog-copy > span:first-child {
+    font-size: 9px;
+    color: #bac8a9;
+    letter-spacing: 1px;
+  }
+  .sf-mobile-dialog-copy h2 {
+    font:
+      400 29px/1.15 Georgia,
+      serif;
+    letter-spacing: -0.5px;
+    margin-block: 12px 16px;
+  }
+  .sf-mobile-dialog-copy p {
+    font-size: 12px;
+    line-height: 1.8;
+    color: #c8d3bb;
+  }
+  .sf-mobile-dialog-copy .sf-price-values {
+    margin-top: 12px;
+    color: #e2eed4;
+  }
+  .sf-mobile-dialog-copy .sf-button {
+    background: #adcb91;
+    color: #233517;
+    border-color: #adcb91;
+  }
+  .sf-mobile-dialog-copy .sf-etsy-unavailable small {
+    color: #c8d3bb;
+  }
+  .sf-mobile-dialog-copy .sf-mobile-dialog-note {
+    font-size: 9px;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .sf-landing-app {
+    padding-inline: 9px;
+  }
+  .sf-mobile-profile {
+    padding-inline: 13px;
+  }
+  .sf-mobile-profile-stats {
+    grid-template-columns: 1fr 116px 1fr;
+    gap: 5px;
+  }
+  .sf-mobile-avatar-ring {
+    width: 116px;
+    height: 116px;
+  }
+  .sf-mobile-stat > strong {
+    font-size: 17px;
+  }
+  .sf-mobile-profile-actions button {
+    font-size: 9px;
+  }
+  .sf-mobile-promo {
+    grid-template-columns: 1fr 84px;
+    padding: 15px 13px;
+  }
+  .sf-mobile-promo-art {
+    height: 105px;
+  }
+  .sf-mobile-promo-art svg {
+    width: 80px;
+  }
+  .sf-mobile-promo h2 {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-mobile-shop * {
+    scroll-behavior: auto !important;
+  }
+}

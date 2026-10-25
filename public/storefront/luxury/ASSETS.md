@@ -1,0 +1,13 @@
+# Moroccan storefront background
+
+`marrakech-product-background.png` is an illustrative background generated with the built-in imagegen tool on October 16, 2026, using the user's supplied product-page reference. It is retained as an earlier design asset. Both the guide shop and Buy on Etsy page now use `moroccan-riad-sunset.png` through a shared CSS background rule. The product page presents the selected product's existing artwork and gallery as an open book using HTML and CSS; no replacement merchandise image was generated.
+
+Final generation prompt:
+
+Use case: precise-object-edit. Asset type: clean scenic website background, portrait 2:3. Edit target: the attached Marrakech product-page reference. Remove ALL interface components: all lettering, IXITRI wordmark, tagline, book/product image and its frame, all text, labels, reviews, stars, buttons, feature cards, borders and icons. Reconstruct the unobstructed Marrakech scenery behind them. Preserve the exact warm muted peach/terracotta sunset color palette and soft photographic style, palm trees on the left, Koutoubia minaret on the right, small birds above right, flowering red bougainvillea along the lower left, soft sunset sky in upper half. Keep center fairly calm and softly blurred so live cream-colored text and product artwork can be overlaid. Full bleed scenery, no inset frame, no text, no logo, no interface, no book, no cards, no watermark. This is only a background plate for the user's referenced web design.
+
+`moroccan-riad-sunset.png` is an illustrative architectural background generated with the built-in imagegen tool on October 15, 2026. It is not product photography. Existing portrait and product artwork files remain unchanged.
+
+Final generation prompt:
+
+Use case: photorealistic-natural. Asset type: background photograph for a luxury Moroccan digital storefront. Primary request: an atmospheric Moroccan riad courtyard overlooking Marrakech at sunset, wide landscape 3:2 composition. Intricate terracotta Moorish arches frame the sides, carved plaster and latticework on the left, palm trees, distant Koutoubia minaret against a luminous peach and amber sunset sky toward the upper right. Glowing brass lanterns, warm candlelight, luxurious patterned Moroccan rugs and cushions across the foreground. Rich chocolate brown shadows, copper and terracotta hues, soft golden bokeh. Cinematic editorial architectural photography, realistic materials, gently softened depth of field so cream UI text on dark translucent glass panels can sit over the scene. Fill the entire canvas with the courtyard scene. Constraints: no people, no lettering, no text, no logos, no watermark, no interface, no panels or buttons.

@@ -1,0 +1,43 @@
+import type { BankTransfer } from "./transfers";
+
+export const demoBankTransfers: BankTransfer[] = [
+  {
+    id: "DEMO-TRANSFER-003",
+    guideId: "IX-G001",
+    amount: { amountMinor: 2000, currency: "USD" },
+    status: "processing",
+    paidAt: "2026-10-16",
+    bankName: "Sample Atlas Bank",
+    accountLastFour: "1234",
+    reference: "DEMO-TRANSFER-003",
+    note: "Your sample transfer is being processed. We will update this history once the bank confirms it.",
+    createdAt: "2026-10-16T09:00:00.000Z",
+    updatedAt: "2026-10-16T14:30:00.000Z",
+  },
+  {
+    id: "DEMO-TRANSFER-002",
+    guideId: "IX-G001",
+    amount: { amountMinor: 1000, currency: "USD" },
+    status: "paid",
+    paidAt: "2026-10-09",
+    bankName: "Sample Atlas Bank",
+    accountLastFour: "1234",
+    reference: "DEMO-TRANSFER-002",
+    note: "Your sample payment has been sent to your bank account ending 1234. Thank you for sharing IXITRI.",
+    createdAt: "2026-10-09T09:00:00.000Z",
+    updatedAt: "2026-10-09T11:15:00.000Z",
+  },
+  {
+    id: "DEMO-TRANSFER-001",
+    guideId: "IX-G001",
+    amount: { amountMinor: 1500, currency: "USD" },
+    status: "failed",
+    paidAt: "2026-10-02",
+    bankName: "Sample Atlas Bank",
+    accountLastFour: "1234",
+    reference: "DEMO-TRANSFER-001",
+    note: "This sample transfer could not be completed. Please review your payment preferences before we try again.",
+    createdAt: "2026-10-02T09:00:00.000Z",
+    updatedAt: "2026-10-02T16:45:00.000Z",
+  },
+];

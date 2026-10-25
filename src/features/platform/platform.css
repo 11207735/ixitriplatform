@@ -1,0 +1,98 @@
+.ix-upload {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px dashed #b8c6bd;
+  border-radius: 12px;
+}
+.ix-upload label {
+  display: grid;
+  gap: 10px;
+  font-weight: 600;
+}
+.ix-upload img,
+.ix-guide-card img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.ix-upload small {
+  color: #647067;
+}
+.ix-message {
+  padding: 18px 0;
+  border-bottom: 1px solid #dfe5dc;
+  overflow-wrap: anywhere;
+}
+.ix-message small {
+  display: block;
+  margin: 8px 0;
+  color: #647067;
+}
+.ix-message p {
+  white-space: pre-wrap;
+}
+.ix-guide-card,
+.ix-guide-updates {
+  margin: 22px 0;
+  padding: 24px;
+  background: #f7f8f2;
+  border: 1px solid #dce4da;
+  border-radius: 16px;
+}
+.ix-guide-card {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.ix-guide-card h3,
+.ix-guide-card p {
+  margin: 0;
+}
+.ix-guide-selector {
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+  font-weight: 600;
+}
+.ix-guide-selector select {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #b8c6bd;
+  border-radius: 8px;
+  background: #fff;
+  width: 100%;
+}
+.ix-profile-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+.ix-profile-columns > section {
+  min-width: 0;
+}
+.ix-online {
+  color: #16764a;
+  font-weight: 600;
+}
+.ix-notification-count {
+  background: #143e32;
+  color: #fff;
+  min-width: 18px;
+  border-radius: 20px;
+  padding: 2px 4px;
+  font-size: 10px;
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+@media (max-width: 700px) {
+  .ix-profile-columns {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .ix-guide-updates,
+  .ix-guide-card {
+    padding: 16px;
+  }
+}

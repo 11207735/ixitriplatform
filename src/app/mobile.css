@@ -1,0 +1,819 @@
+/* Shared phone ergonomics; each layout keeps its own colors and desktop styles. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (max-width: 850px) {
+  html {
+    scroll-padding-top: 140px;
+  }
+  :is(.mp-app, .partner-app, .admin-app, .storefront-app) {
+    font-size: 15px;
+  }
+  :is(
+      .mp-app,
+      .partner-app,
+      .admin-app,
+      .storefront-app,
+      .ad-dialog,
+      .pk-dialog
+    )
+    :is(input, select, textarea) {
+    font-size: 16px !important;
+    max-width: 100%;
+    min-width: 0;
+  }
+  :is(
+      .mp-app,
+      .partner-app,
+      .admin-app,
+      .storefront-app,
+      .ad-dialog,
+      .pk-dialog
+    )
+    :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+    min-height: 44px;
+  }
+  :is(
+      .mp-app,
+      .partner-app,
+      .admin-app,
+      .storefront-app,
+      .ad-dialog,
+      .pk-dialog
+    )
+    :is(button, a, summary) {
+    touch-action: manipulation;
+  }
+  :is(.admin-app, .ad-dialog) :is(.ad-icon-button, .ad-sidebar-toggle),
+  .partner-app .pk-icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  :is(
+      .mp-app,
+      .partner-app,
+      .admin-app,
+      .storefront-app,
+      .ad-dialog,
+      .pk-dialog
+    )
+    :is(
+      .ad-button,
+      .pk-button,
+      .sf-button,
+      .mp-text-link,
+      .cr-sign-in,
+      .cr-sign-up,
+      .ix-upload button
+    ) {
+    min-height: 44px;
+    font-size: 14px;
+    white-space: normal;
+  }
+  :is(.admin-app, .partner-app) :is(.ad-check, .pk-check) {
+    min-height: 44px;
+    align-items: center;
+  }
+  :is(.admin-app, .ad-dialog) input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  :is(.admin-app, .partner-app) :is(.ad-field, .pk-field) {
+    font-size: 14px;
+  }
+  :is(.admin-app, .ad-dialog, .partner-app)
+    :is(
+      .ad-field small,
+      .pk-field small,
+      .ad-caption,
+      .ad-notice,
+      .ad-muted,
+      .pk-notice,
+      .pk-muted,
+      .pk-trust-note,
+      .pk-table-footnote
+    ) {
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  :is(.ad-dialog, .pk-dialog) {
+    width: calc(100% - 24px);
+    max-width: calc(100% - 24px);
+    max-height: calc(100dvh - 24px);
+    overscroll-behavior: contain;
+  }
+  .ad-dialog .ad-dialog-inner,
+  .pk-dialog > div {
+    padding: 18px;
+  }
+  :is(.ad-dialog, .pk-dialog)
+    :is(.ad-form-grid, .ad-form-three, .pk-form-grid, .ad-detail-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.ad-dialog, .pk-dialog) :is(.ad-dialog-actions, .pk-form-actions) {
+    flex-wrap: wrap;
+  }
+  :is(.ad-dialog, .pk-dialog)
+    :is(.ad-dialog-actions, .pk-form-actions)
+    > button {
+    flex: 1 1 120px;
+  }
+  .ad-dialog .ad-tabs {
+    flex-wrap: wrap;
+  }
+  .ad-dialog .ad-tabs button {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .ix-upload {
+    min-width: 0;
+    padding: 14px;
+  }
+  .ix-upload input[type="file"] {
+    width: 100%;
+    white-space: normal;
+  }
+  .ix-upload input::file-selector-button {
+    min-height: 44px;
+    padding: 8px 12px;
+    margin-right: 8px;
+    border: 1px solid #b8c6bd;
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+  }
+  .ix-upload button {
+    justify-self: start;
+  }
+  .ix-guide-card,
+  .ix-guide-updates {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ix-guide-card > button {
+    width: 100%;
+  }
+
+  /* Marketplace: readable cards, swipeable collections, accessible navigation. */
+  .mp-app .mp-header {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .mp-app .mp-brand {
+    min-width: 0;
+    flex-shrink: 1;
+    font-size: 24px;
+    letter-spacing: 2px;
+    overflow-wrap: anywhere;
+  }
+  .mp-app .mp-header > .mp-brand {
+    flex: 1;
+  }
+  .mp-app .mp-brand > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mp-app .mp-brand small {
+    font-size: 8px;
+    letter-spacing: 0.6px;
+  }
+  .mp-app .mp-mobile-menu {
+    flex-shrink: 0;
+  }
+  .mp-app .mp-mobile-menu summary {
+    min-width: 44px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .mp-app .mp-mobile-menu nav {
+    max-width: calc(100vw - 32px);
+  }
+  .mp-app .mp-mobile-menu nav a {
+    min-height: 44px;
+    padding-block: 12px;
+    font-size: 15px;
+  }
+  .mp-app .mp-header-actions {
+    display: none;
+  }
+  @media (min-width: 701px) {
+    .mp-app .mp-header-actions {
+      display: grid;
+      grid-template-columns: 44px minmax(56px, 1fr) auto auto;
+      gap: 6px;
+    }
+  }
+  .mp-app .mp-header-actions > a:first-child {
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    margin: 0;
+  }
+  .mp-app .mp-language {
+    width: 100%;
+    padding: 8px 0;
+  }
+  .mp-app .cr-sign-in,
+  .mp-app .cr-sign-up {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+  }
+  .mp-app .cr-intro,
+  .mp-app .cr-collection,
+  .mp-app .mp-discovery,
+  .mp-app .mp-detail,
+  .mp-app .mp-footer {
+    padding-inline: 16px;
+  }
+  .mp-app .cr-paired-collections {
+    margin-inline: 16px;
+  }
+  .mp-app .cr-paired-collections .cr-collection {
+    padding-inline: 0;
+  }
+  .mp-app .cr-intro > p:not(.mp-kicker),
+  .mp-app .cr-account > p:not(.mp-kicker) {
+    font-size: 15px;
+  }
+  .mp-app .cr-intro > span {
+    font-size: 12px;
+  }
+  .mp-app .cr-row-heading {
+    align-items: flex-start;
+  }
+  .mp-app .cr-row-heading > div:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+  .mp-app .cr-row-heading p {
+    font-size: 13px;
+  }
+  .mp-app .cr-row-actions a {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 8px 10px;
+    margin: 0;
+  }
+  .mp-app .cr-collection[data-product-count] .cr-product-track {
+    grid-auto-columns: 82%;
+    margin-right: 0;
+    padding-right: 0;
+    overscroll-behavior-x: contain;
+  }
+  .mp-app .cr-product-track .mp-card h3,
+  .mp-app .mp-card h3 {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .mp-app .mp-card-caption {
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .mp-app .mp-card-bottom {
+    font-size: 13px;
+  }
+  .mp-app .mp-card-bottom small {
+    font-size: 11px;
+  }
+  .mp-app .mp-type {
+    font-size: 9px;
+  }
+  .mp-app .mp-kicker,
+  .mp-app .mp-result-meta {
+    font-size: 12px;
+  }
+  .mp-app .mp-categories {
+    margin-right: 0;
+    gap: 20px;
+    overscroll-behavior-x: contain;
+  }
+  .mp-app .mp-categories button {
+    font-size: 14px;
+  }
+  .mp-app .mp-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mp-app .mp-filters > * {
+    min-width: 0;
+  }
+  .mp-app .mp-sort {
+    justify-content: space-between;
+  }
+  .mp-app .mp-footer-top > * {
+    min-width: 0;
+  }
+  .mp-app .mp-footer-top a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+  }
+  .mp-app .mp-footer-note p,
+  .mp-app .mp-footer-bottom {
+    font-size: 13px;
+  }
+  .mp-app .mp-detail-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mp-app .mp-detail-info h1 {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+
+  /* Guide portal and partner application. */
+  .partner-app .pk-public-header {
+    height: auto;
+    min-height: 80px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-block: 16px;
+  }
+  .partner-app .pk-public-header nav {
+    flex-wrap: wrap;
+    font-size: 14px;
+    gap: 12px;
+  }
+  .partner-app .pk-public-header nav > a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .partner-app .pk-public-header .pk-button {
+    font-size: 14px;
+  }
+  .partner-app .pk-guide-sidebar {
+    display: none;
+  }
+  .partner-app .pk-guide-workspace {
+    margin-left: 0;
+  }
+  .partner-app .pk-guide-menu {
+    display: inline-grid;
+  }
+  .partner-app .pk-guide-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .partner-app .pk-metric-card:last-child {
+    grid-column: 1 / -1;
+  }
+  .partner-app .pk-guide-header {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .partner-app .pk-guide-header > div:first-child {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+  .partner-app .pk-guide-header > div:last-child {
+    margin-left: auto;
+    gap: 8px;
+  }
+  .partner-app .pk-guide-header h1 {
+    font-size: 19px;
+  }
+  .partner-app .pk-guide-banner {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .partner-app .pk-guide-banner .pk-notice {
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  .partner-app .pk-guide-banner > a {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .partner-app .pk-panel-header {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .partner-app .pk-panel-header > div:first-child {
+    min-width: 0;
+  }
+  .partner-app .pk-panel-header h2 {
+    font-size: 18px;
+  }
+  .partner-app .pk-panel-header p {
+    font-size: 13px;
+  }
+  .partner-app .pk-panel-header select {
+    width: 100%;
+  }
+  .partner-app .pk-chart-ranges button {
+    min-height: 44px;
+    min-width: 64px;
+    font-size: 13px;
+  }
+  .partner-app .pk-chart-tooltip {
+    font-size: 12px;
+  }
+  .partner-app .pk-chart-inspect {
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .partner-app .pk-field small,
+  .partner-app .pk-form-footnote,
+  .partner-app .pk-qr-footnote {
+    font-size: 12px;
+  }
+  .partner-app .pk-password button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .partner-app .pk-qr-content,
+  .partner-app .pk-qr-details,
+  .partner-app .pk-catalog-detail > div {
+    min-width: 0;
+  }
+  .partner-app .pk-qr-actions,
+  .partner-app .pk-catalog-actions,
+  .partner-app .pk-form-actions {
+    flex-wrap: wrap;
+  }
+  .partner-app .pk-qr-actions .pk-button,
+  .partner-app .pk-catalog-actions .pk-button {
+    flex: 1 1 180px;
+  }
+  .partner-app .pk-form-actions .pk-button {
+    flex: 1 1 120px;
+    font-size: 14px;
+  }
+  .partner-app .pk-code {
+    font-size: clamp(18px, 5.5vw, 28px);
+    overflow-wrap: anywhere;
+  }
+  .partner-app .pk-guide-nav a {
+    min-height: 48px;
+    font-size: 15px;
+  }
+  .partner-app
+    .pk-guide-main
+    :is(
+      .pk-mini-product p,
+      .pk-month-widget dl > div,
+      .pk-store-product-actions a,
+      .pk-store-product-actions button
+    ) {
+    font-size: 13px;
+  }
+  .partner-app .pk-profile-store-link {
+    flex-wrap: wrap;
+  }
+  .partner-app .pk-profile-store-link > span {
+    flex-basis: 100%;
+  }
+  .partner-app .pk-guide-footer {
+    font-size: 12px;
+  }
+
+  /* Admin: every action remains available, even on the smallest phones. */
+  .admin-app .ad-header {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .admin-app .ad-header-title {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .admin-app .ad-header h1 {
+    font-size: 20px;
+  }
+  .admin-app .ad-header-title p {
+    font-size: 12px;
+  }
+  .admin-app .ad-header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 44px 44px minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+  .admin-app .ad-header .ad-notification-button {
+    display: inline-grid;
+  }
+  .admin-app .ad-header .ad-range-select {
+    order: initial;
+    min-width: 0;
+  }
+  .admin-app .ad-header .ad-range-select svg {
+    display: none;
+  }
+  .admin-app .ad-header .ad-range-select select {
+    width: 100%;
+    max-width: none;
+    padding: 8px 20px 8px 5px;
+  }
+  .admin-app .ad-header .ad-export {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 0;
+  }
+  .admin-app .ad-header .ad-export svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+  :is(.admin-app, .ad-dialog) .ad-check {
+    font-size: 14px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .admin-app .ad-side-nav a {
+    min-height: 48px;
+    font-size: 15px;
+  }
+  :is(.admin-app, .partner-app, .mp-app, .storefront-app) button {
+    min-height: 44px;
+  }
+  .partner-app .pk-profile-menu summary {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .mp-app .page-section h1 {
+    font-size: clamp(28px, 8vw, 36px);
+    overflow-wrap: anywhere;
+  }
+  .mp-app .page-section .button {
+    min-height: 44px;
+  }
+  .admin-app .ad-header-help,
+  .admin-app .ad-header-separator {
+    display: none;
+  }
+  .admin-app .ad-demo-banner {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .admin-app .ad-demo-banner > span {
+    flex-wrap: wrap;
+  }
+  .admin-app .ad-demo-banner > a {
+    min-height: 44px;
+  }
+  .admin-app .ad-section-intro p,
+  .admin-app .ad-panel-heading p {
+    font-size: 13px;
+  }
+  .admin-app .ad-panel-heading {
+    flex-wrap: wrap;
+  }
+  .admin-app .ad-panel-heading h2 {
+    font-size: 18px;
+  }
+  .admin-app .ad-toolbar {
+    flex-wrap: wrap;
+  }
+  .admin-app .ad-filter-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-app .ad-search {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .admin-app .ad-form-grid,
+  .admin-app .ad-form-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-app .ad-fieldset,
+  .ad-dialog .ad-fieldset {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .admin-app .ad-fieldset legend {
+    font-size: 14px;
+  }
+  .admin-app .ad-field input[type="color"] {
+    width: 88px;
+    height: 44px;
+    padding: 4px;
+  }
+  .admin-app .ad-language-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-app .ad-language-cards strong {
+    font-size: 16px;
+  }
+  .admin-app .ad-language-cards span {
+    font-size: 13px;
+  }
+  .admin-app .ad-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-app .ad-stat-main p,
+  .admin-app .ad-stat-detail {
+    font-size: 13px;
+  }
+  .admin-app .ad-chart-legend,
+  .admin-app .ad-chart-access {
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .admin-app .ad-pagination {
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .admin-app .ad-pagination > div {
+    gap: 8px;
+  }
+  .admin-app .ad-toast {
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    font-size: 14px;
+  }
+  .admin-app .ad-footer {
+    font-size: 12px;
+  }
+
+  /* Card rows preserve table semantics and show every field without side scrolling. */
+  :is(.admin-app .ad-table, .partner-app .pk-table) {
+    display: block;
+    white-space: normal;
+    width: 100%;
+    font-size: 14px;
+  }
+  :is(.admin-app .ad-table, .partner-app .pk-table) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :is(.admin-app .ad-table, .partner-app .pk-table) tbody {
+    display: block;
+    padding: 12px;
+  }
+  :is(.admin-app .ad-table, .partner-app .pk-table) tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #dfe7e1;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  :is(.admin-app .ad-table, .partner-app .pk-table) tbody td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    gap: 5px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :is(.admin-app .ad-table, .partner-app .pk-table) tbody td::before {
+    content: attr(data-label);
+    color: #67756d;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  :is(.admin-app .ad-table, .partner-app .pk-table) tbody td:first-child,
+  .admin-app .ad-table td[data-label="Actions"] {
+    grid-column: 1 / -1;
+  }
+  .admin-app .ad-product-cell,
+  .admin-app .ad-person-cell {
+    min-width: 0;
+    width: 100%;
+  }
+  .admin-app .ad-product-cell > span,
+  .admin-app .ad-person-cell > span:last-child {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .admin-app .ad-product-cell strong,
+  .admin-app .ad-person-cell strong {
+    min-width: 0;
+    font-size: 15px;
+  }
+  .admin-app .ad-product-cell small,
+  .admin-app .ad-person-cell small {
+    font-size: 12px;
+  }
+  .admin-app .ad-badge,
+  .partner-app .pk-badge {
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  /* Referral boutiques: full-size language controls and readable product copy. */
+  .storefront-app .sf-header {
+    flex-wrap: wrap;
+  }
+  .storefront-app .sf-header-guide {
+    font-size: 13px;
+  }
+  .storefront-app .sf-header-guide small {
+    font-size: 11px;
+  }
+  .storefront-app .sf-language-tabs {
+    flex-wrap: wrap;
+  }
+  .storefront-app .sf-language-tabs a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+  }
+  .storefront-app .sf-language-section > span {
+    font-size: 13px;
+  }
+  .storefront-app .sf-preview-strip,
+  .storefront-app .sf-preview-strip > span {
+    font-size: 12px;
+  }
+  .storefront-app .sf-promo-banner {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .storefront-app .sf-promo-banner > .sf-copy-control {
+    max-width: none;
+    width: 100%;
+  }
+  .storefront-app .sf-promo-banner .sf-button {
+    width: 100%;
+    font-size: 14px;
+  }
+  .storefront-app .sf-promo-banner small {
+    font-size: 12px;
+  }
+  .storefront-app .sf-type-tabs {
+    flex-wrap: wrap;
+  }
+  .storefront-app .sf-type-tabs button {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .storefront-app .sf-collection-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .storefront-app .sf-product-content > p {
+    font-size: 15px;
+  }
+  .storefront-app
+    :is(
+      .sf-image-note,
+      .sf-etsy-unavailable small,
+      .sf-product-category,
+      .sf-product-language,
+      .sf-journey-note
+    ) {
+    font-size: 12px;
+  }
+  .storefront-app .sf-detail-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .storefront-app .sf-footer {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .mp-app .mp-masonry,
+  .mp-app .mp-related .mp-masonry {
+    columns: 1;
+  }
+  .mp-app .mp-footer-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .partner-app .pk-guide-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .partner-app .pk-how-grid,
+  .partner-app .pk-benefit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .partner-app .pk-landing-visual {
+    transform: scale(0.88);
+    transform-origin: top center;
+    margin-bottom: -45px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .ad-dialog,
+  .pk-dialog {
+    max-height: calc(100dvh - 16px);
+    margin-block: 8px;
+  }
+  .mp-app .mp-header {
+    position: relative;
+  }
+}

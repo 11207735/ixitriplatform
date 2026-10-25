@@ -1,0 +1,21 @@
+.filter {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 320px);
+  max-width: 100%;
+  min-width: 0;
+  color: #526957;
+  font-size: 12px;
+}
+
+.filter select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #dfe7e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #354e3c;
+  font: inherit;
+}

@@ -1,0 +1,42 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+*.tsbuildinfo
+.DS_Store
+test-results/
+playwright-report/
+data/
+
+# Dependencies and builds
+node_modules/
+.next/
+out/
+build/
+.vercel/
+.netlify/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Dependencies and builds
+node_modules/
+.next/
+out/
+build/
+.vercel/
+.netlify/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log

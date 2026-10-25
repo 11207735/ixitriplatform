@@ -1,0 +1,49 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: #f8f1e6;
+  color: #342e24;
+}
+
+.page > main {
+  display: grid;
+  flex: 1;
+  min-height: 100svh;
+  place-items: center;
+  padding: 80px 24px;
+}
+
+.identity {
+  text-align: center;
+}
+
+.page .logo {
+  display: inline-block;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.page .identity h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(56px, 10vw, 128px);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  padding-left: 0.12em;
+}
+
+.page .identity p {
+  margin: 18px 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(16px, 2vw, 24px);
+  letter-spacing: 0.08em;
+}

@@ -1,0 +1,76 @@
+.sd-editor {
+  --ad-forest: #133e34;
+  --ad-green: #1b5849;
+  --ad-mint: #88e1c6;
+  --ad-ink: #202c28;
+  --ad-muted: #74817a;
+  --ad-border: #e9eeeb;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+}
+.sd-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 12px;
+  background: #211810;
+  color: #fff2df;
+  font:
+    12px/1.4 Arial,
+    sans-serif;
+}
+.sd-toolbar a,
+.sd-toolbar button {
+  padding: 8px 10px;
+  border: 1px solid #b49a7d;
+  border-radius: 8px;
+  background: #392a20;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sd-toolbar strong {
+  margin-right: auto;
+}
+.sd-toolbar [role="status"] {
+  width: 100%;
+  text-align: center;
+}
+.sd-editor > .ix-shop {
+  flex: 1;
+  height: auto;
+}
+.sd-collections {
+  display: grid;
+  gap: 12px;
+  margin-block: 20px;
+}
+.sd-collections article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid #d8dfda;
+  border-radius: 12px;
+}
+@media (max-width: 600px) {
+  .sd-toolbar {
+    gap: 5px;
+    padding: 6px;
+  }
+  .sd-toolbar strong {
+    display: none;
+  }
+  .sd-toolbar a,
+  .sd-toolbar button {
+    padding: 7px;
+    font-size: 10px;
+  }
+}
