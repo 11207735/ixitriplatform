@@ -1,7 +1,7 @@
 import "server-only";
 import { normalizeSharedProducts } from "./shared-products";
 import { expireMessageHistory } from "./message-retention";
-import { initialPlatformState } from "./initial-state";
+import { emptyPlatformState } from "./empty-state";
 import type { PlatformState } from "./store";
 import type { SqlDatabase } from "./database-driver";
 import { platformDatabase } from "./platform-database";
@@ -39,7 +39,7 @@ async function db() {
     platformDatabase(
       openSqliteDatabase(
         process.env.IXITRI_DATABASE_PATH || "data/platform.sqlite",
-        JSON.stringify(initialPlatformState),
+        JSON.stringify(emptyPlatformState),
       ),
     ),
   );

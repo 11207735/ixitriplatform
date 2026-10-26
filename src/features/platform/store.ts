@@ -1,10 +1,8 @@
 "use client";
 import { useContext, useSyncExternalStore } from "react";
 import { GuidePlatformContext } from "./guide-context";
-import { demoProducts } from "@/features/admin/fixtures";
-import { initialPlatformState as initial } from "./initial-state";
+import { emptyPlatformState as initial } from "./empty-state";
 import {
-  defaultGuideShops,
   type ShopCollection,
   type ShopSettings,
 } from "./shop-catalog";
@@ -20,8 +18,6 @@ import { expireMessageHistory } from "./message-retention";
 export { generateVerificationCode } from "./applications";
 import type { BankTransfer } from "./transfers";
 import type { SaleConfirmation } from "./sale-confirmations";
-import { demoBankTransfers } from "./transfer-fixtures";
-import { guideShopProducts } from "@/features/products/guide-shop-defaults";
 import type {
   AdminGuide,
   AdminProduct,
@@ -246,32 +242,12 @@ function read() {
       cached = {
         ...initial,
         ...saved,
-        sharedGuideShopInitialized: saved.sharedGuideShopInitialized === true,
-        // Seed older workspaces once, preserving edits, exclusions, and later deletions.
-        products: saved.guideShopDefaultsInitialized
-          ? (saved.products ?? demoProducts)
-          : [
-              ...guideShopProducts.filter(
-                (product) =>
-                  !saved.products?.some(
-                    (item: AdminProduct) => item.id === product.id,
-                  ),
-              ),
-              ...(saved.products ??
-                demoProducts.filter(
-                  (product) =>
-                    !guideShopProducts.some((item) => item.id === product.id),
-                )),
-            ],
+        sharedGuideShopInitialized: true,
+        products: saved.products ?? [],
         guideShopDefaultsInitialized: true,
         collections: saved.collections ?? [],
-        shops: { ...defaultGuideShops, ...saved.shops },
-        // Add examples to older empty previews once; preserve saved histories.
-        transfers: saved.transferHistoryInitialized
-          ? (saved.transfers ?? [])
-          : saved.transfers?.length
-            ? saved.transfers
-            : demoBankTransfers,
+        shops: saved.shops ?? {},
+        transfers: saved.transfers ?? [],
         transferHistoryInitialized: true,
       };
     } catch {
