@@ -41,10 +41,10 @@ export default async function LocalShopPage({
     );
   }
   if (sharedStorageEnabled()) {
-    const guide = readSharedPlatform().state.guides.find(
+    const guide = (await readSharedPlatform()).state.guides.find(
       (item) => item.id === id,
     );
-    const snapshot = guide && getSharedStorefront(guide.code);
+    const snapshot = guide && (await getSharedStorefront(guide.code));
     if (!snapshot) notFound();
     return (
       <Suspense fallback={<p>Loading shop…</p>}>

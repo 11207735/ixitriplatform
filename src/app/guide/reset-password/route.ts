@@ -17,10 +17,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token") ?? "";
-  const id = sharedStorageEnabled() ? readPasswordReset(token) : null;
+  const id = sharedStorageEnabled() ? await readPasswordReset(token) : null;
   const valid =
     id &&
-    readSharedPlatform().state.guides.some(
+    (await readSharedPlatform()).state.guides.some(
       (guide) => guide.id === id && guide.status === "approved",
     );
   const response = new NextResponse(null, {

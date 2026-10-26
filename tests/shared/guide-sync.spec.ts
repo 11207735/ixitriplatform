@@ -2,6 +2,8 @@ import { test, expect, type APIRequestContext } from "@playwright/test";
 import { initialPlatformState } from "../../src/features/platform/initial-state";
 import type { PlatformState } from "../../src/features/platform/store";
 
+import { getGuideShopName } from "../../src/features/guides/shop-profile";
+
 const origin = "http://127.0.0.1:3101";
 async function signIn(request: APIRequestContext) {
   const response = await request.post("/api/admin/session", {
@@ -256,7 +258,7 @@ test("branding, guide language, visibility, collections and approval update acro
       timeout: 10000,
     });
     await expect(shop.getByTestId("creator-profile")).toContainText(
-      "Updated Guide",
+      getGuideShopName({ name: "Updated Guide" }),
     );
     await expect(shop.locator(".ixitri-mobile-app")).toHaveAttribute(
       "lang",
@@ -357,7 +359,7 @@ test("an approved custom guide has a public route on another device", async ({
     const response = await page.goto("/r/DEMO_NEWGUIDE123?lang=en");
     expect(response?.status()).toBe(200);
     await expect(page.getByTestId("creator-profile")).toContainText(
-      "New Guide",
+      getGuideShopName({ name: "New Guide" }),
     );
     await expect(page.locator("[data-home-product-id]")).toHaveCount(4);
   } finally {
@@ -370,6 +372,10 @@ test("store design and uploaded guide photos reach a separate browser and produc
   browser,
 }) => {
   await signIn(page.request);
+  await change(page.request, (state) => {
+    state.guides.find((guide) => guide.code === "GUIDE_ABDE")!.shopName =
+      "Atlas Guide";
+  });
   const tourist = await browser.newContext({ baseURL: origin });
   try {
     const shop = await tourist.newPage();
@@ -380,7 +386,7 @@ test("store design and uploaded guide photos reach a separate browser and produc
       .click();
     await page.getByLabel("Store name", { exact: true }).fill("Atlas Studio");
     await page
-      .getByLabel("Shared guide display name", { exact: true })
+      .getByLabel("Preview guide display name", { exact: true })
       .fill("Atlas Guide");
     await page
       .getByLabel("Shared guide description", { exact: true })
@@ -523,7 +529,7 @@ test("the shared editor updates all open guide shops and future guides without a
     const fresh = await second.newPage();
     await fresh.goto("/r/GUIDE_FUTURE?lang=en");
     await expect(fresh.getByTestId("creator-profile")).toContainText(
-      "Future Guide",
+      getGuideShopName({ name: "Future Guide" }),
     );
     await expect(fresh.locator(".ix-shop-brand")).toHaveText(
       "One Morocco Shop",

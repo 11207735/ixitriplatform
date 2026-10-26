@@ -18,7 +18,7 @@ export async function GET() {
       { error: "Sign in to Admin." },
       { status: 401, headers },
     );
-  return Response.json(readSharedPlatform(), { headers });
+  return Response.json(await readSharedPlatform(), { headers });
 }
 export async function PUT(request: Request) {
   if (!sameOrigin(request))
@@ -61,7 +61,7 @@ export async function PUT(request: Request) {
       { error: "The workspace contains invalid product or shop settings." },
       { status: 400, headers },
     );
-  const current = readSharedPlatform();
+  const current = await readSharedPlatform();
   // Referral ownership is permanent, including when profiles are edited.
   if (
     current.state.guides.some((guide) =>
@@ -76,7 +76,7 @@ export async function PUT(request: Request) {
       { error: "Guide referral codes cannot be reassigned." },
       { status: 400, headers },
     );
-  const revision = saveSharedPlatform(input.state, input.revision);
+  const revision = await saveSharedPlatform(input.state, input.revision);
   return revision
     ? Response.json({ revision }, { headers })
     : Response.json(

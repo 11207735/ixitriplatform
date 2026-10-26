@@ -17,11 +17,11 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const id = sharedStorageEnabled()
-    ? readGuideToken(url.searchParams.get("token") ?? "", "access")
+    ? await readGuideToken(url.searchParams.get("token") ?? "", "access")
     : null;
   if (
     !id ||
-    !readSharedPlatform().state.guides.some(
+    !(await readSharedPlatform()).state.guides.some(
       (guide) => guide.id === id && guide.status === "approved",
     )
   )
@@ -45,10 +45,10 @@ export async function GET(request: Request) {
   response.cookies.delete(resetCookie);
   // Private links bootstrap accounts created before password sign-in. Once a password exists,
   // links cannot replace password authentication or renew the 24-hour session.
-  if (!guidePasswordHash(id))
+  if (!(await guidePasswordHash(id)))
     response.cookies.set(
       setupCookie,
-      issueGuideToken(id, "setup"),
+      await issueGuideToken(id, "setup"),
       guideCookieOptions(request, setupSessionSeconds),
     );
   else response.cookies.delete(setupCookie);

@@ -26,7 +26,7 @@ export async function POST(
     );
   const { id } = await params;
   if (
-    !readSharedPlatform().state.guides.some(
+    !(await readSharedPlatform()).state.guides.some(
       (guide) => guide.id === id && guide.status === "approved",
     )
   )
@@ -35,7 +35,7 @@ export async function POST(
       { status: 404, headers },
     );
   return Response.json(
-    { path: `/guide/access?token=${issueGuideToken(id, "access")}` },
+    { path: `/guide/access?token=${await issueGuideToken(id, "access")}` },
     { headers },
   );
 }

@@ -7,8 +7,8 @@ export const passwordResetSeconds = 15 * 60;
 export function passwordResetHash(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
-export function readPasswordReset(token: string) {
+export async function readPasswordReset(token: string) {
   return /^[a-f0-9]{64}$/.test(token)
-    ? guidePasswordResetId(passwordResetHash(token))
+    ? await guidePasswordResetId(passwordResetHash(token))
     : null;
 }

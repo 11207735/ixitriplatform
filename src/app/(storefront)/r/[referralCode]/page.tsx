@@ -27,7 +27,7 @@ export default async function GuideStorefrontPage({
   const { referralCode } = await params;
   const query = await searchParams;
   if (sharedStorageEnabled()) {
-    const snapshot = getSharedStorefront(referralCode);
+    const snapshot = await getSharedStorefront(referralCode);
     if (!snapshot) notFound();
     return (
       <Suspense fallback={<div className="sf-loading">Loading store…</div>}>

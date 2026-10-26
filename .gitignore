@@ -43,3 +43,18 @@ build/
 /dist/
 .vinext/
 .cloudflare/
+
+# Application outbound redirects are source, not build output.
+!src/app/out/
+!src/app/out/**
+# Never commit database backups or transfer exports.
+*.sqlite
+*.sqlite-*
+*.db
+*.backup.sql
+.dev.vars*
+.wrangler/
+
+# Python tooling cache
+__pycache__/
+*.pyc

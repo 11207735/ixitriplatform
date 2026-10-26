@@ -28,11 +28,11 @@ const publicImage = (image: CatalogImage): CatalogImage => ({
     : undefined,
 });
 
-export function getSharedStorefront(
+export async function getSharedStorefront(
   input: string,
-): SharedStorefrontSnapshot | null {
+): Promise<SharedStorefrontSnapshot | null> {
   const code = normalizeSharedGuideCode(input);
-  const { revision, state } = readSharedPlatform();
+  const { revision, state } = await readSharedPlatform();
   const guide = state.guides.find((item) => item.code === code);
   if (!guide) return null;
   const design = getSharedShopSettings(state)?.design;

@@ -42,7 +42,7 @@ async function mutate(request: Request, mode: "request" | "account" | "shop") {
     const body = await request.text();
     if (body.length > (mode === "shop" ? 3_010_000 : 6000))
       throw new Error("Profile details are too large.");
-    const current = readSharedPlatform();
+    const current = await readSharedPlatform();
     if (
       !current.state.guides.some(
         (guide) => guide.id === id && guide.status === "approved",
@@ -69,7 +69,10 @@ async function mutate(request: Request, mode: "request" | "account" | "shop") {
         : mode === "account"
           ? saveGuideProfile(current.state, id, JSON.parse(body))
           : requestProfileEditing(current.state, id);
-    if (next !== current.state && !saveSharedPlatform(next, current.revision))
+    if (
+      next !== current.state &&
+      !(await saveSharedPlatform(next, current.revision))
+    )
       return Response.json(
         { error: "Your profile changed. Try again." },
         { status: 409, headers },

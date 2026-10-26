@@ -51,7 +51,7 @@ async function mutate(
     );
   }
   for (let attempt = 0; attempt < 3; attempt++) {
-    const current = readSharedPlatform();
+    const current = await readSharedPlatform();
     let next;
     try {
       next =
@@ -71,7 +71,10 @@ async function mutate(
         { status: error instanceof SaleConflictError ? 409 : 400, headers },
       );
     }
-    if (next === current.state || saveSharedPlatform(next, current.revision))
+    if (
+      next === current.state ||
+      (await saveSharedPlatform(next, current.revision))
+    )
       return Response.json(
         {
           sale: next.saleConfirmations!.find((sale) => sale.id === input.id),

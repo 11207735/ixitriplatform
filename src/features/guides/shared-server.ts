@@ -6,7 +6,7 @@ import { getShopProducts } from "@/features/platform/shop-catalog";
 import type { PlatformState } from "@/features/platform/store";
 
 export async function getPrivateGuideSnapshot() {
-  const { state, revision } = readSharedPlatform();
+  const { state, revision } = await readSharedPlatform();
   const sessionGuide = await currentGuideId();
   const admin = !sessionGuide && (await isAdminAuthenticated());
   const id = sessionGuide ?? (admin ? state.selectedGuide : null);

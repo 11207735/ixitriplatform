@@ -14,12 +14,18 @@ function sign(payload: string) {
     .update(`guide:${payload}`)
     .digest("hex");
 }
-function credentialVersion(guideId: string) {
+async function credentialVersion(guideId: string, verifiedHash?: string) {
   return createHmac("sha256", process.env.IXITRI_SESSION_SECRET!)
-    .update(`guide-password:${guidePasswordHash(guideId) ?? ""}`)
+    .update(
+      `guide-password:${verifiedHash ?? (await guidePasswordHash(guideId)) ?? ""}`,
+    )
     .digest("hex");
 }
-export function issueGuideToken(guideId: string, purpose: GuideTokenPurpose) {
+export async function issueGuideToken(
+  guideId: string,
+  purpose: GuideTokenPurpose,
+  verifiedHash?: string,
+) {
   const seconds =
     purpose === "access"
       ? 7 * 24 * 60 * 60
@@ -37,13 +43,16 @@ export function issueGuideToken(guideId: string, purpose: GuideTokenPurpose) {
       expires: issuedAt + seconds * 1000,
       nonce: randomBytes(16).toString("hex"),
       ...(purpose === "session"
-        ? { credentialVersion: credentialVersion(guideId) }
+        ? { credentialVersion: await credentialVersion(guideId, verifiedHash) }
         : {}),
     }),
   ).toString("base64url");
   return `${payload}.${sign(payload)}`;
 }
-export function readGuideToken(token: string, purpose: GuideTokenPurpose) {
+export async function readGuideToken(
+  token: string,
+  purpose: GuideTokenPurpose,
+) {
   if (!process.env.IXITRI_SESSION_SECRET || token.length > 1000) return null;
   const [payload, signature, extra] = token.split(".");
   if (extra || !payload || !/^[a-f0-9]{64}$/.test(signature ?? "")) return null;
@@ -62,7 +71,8 @@ export function readGuideToken(token: string, purpose: GuideTokenPurpose) {
         (Number.isSafeInteger(decoded.issuedAt) &&
           decoded.issuedAt <= Date.now() &&
           decoded.expires <= decoded.issuedAt + guideSessionSeconds * 1000 &&
-          decoded.credentialVersion === credentialVersion(decoded.guideId))) &&
+          decoded.credentialVersion ===
+            (await credentialVersion(decoded.guideId)))) &&
       Number.isSafeInteger(decoded.expires) &&
       decoded.expires > Date.now()
       ? (decoded.guideId as string)
@@ -73,7 +83,7 @@ export function readGuideToken(token: string, purpose: GuideTokenPurpose) {
 }
 export async function currentGuideId() {
   const value = (await cookies()).get(guideCookie)?.value;
-  return value ? readGuideToken(value, "session") : null;
+  return value ? await readGuideToken(value, "session") : null;
 }
 export function guideCookieOptions(
   request: Request,

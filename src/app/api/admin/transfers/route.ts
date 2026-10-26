@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     );
   }
   for (let attempt = 0; attempt < 3; attempt++) {
-    const current = readSharedPlatform();
+    const current = await readSharedPlatform();
     let next;
     try {
       next = saveBankTransfer(
@@ -60,7 +60,10 @@ export async function POST(request: Request) {
         { status: 400, headers },
       );
     }
-    if (next === current.state || saveSharedPlatform(next, current.revision))
+    if (
+      next === current.state ||
+      (await saveSharedPlatform(next, current.revision))
+    )
       return Response.json({ saved: true }, { headers });
   }
   return Response.json(

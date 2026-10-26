@@ -32,7 +32,7 @@ export async function POST(
     );
   const { id } = await params;
   if (
-    !readSharedPlatform().state.guides.some(
+    !(await readSharedPlatform()).state.guides.some(
       (guide) => guide.id === id && guide.status === "approved",
     )
   )
@@ -41,7 +41,7 @@ export async function POST(
       { status: 404, headers },
     );
   const token = randomBytes(32).toString("hex");
-  createGuidePasswordReset(
+  await createGuidePasswordReset(
     id,
     passwordResetHash(token),
     Date.now() + passwordResetSeconds * 1000,

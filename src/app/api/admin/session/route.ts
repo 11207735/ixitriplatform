@@ -29,7 +29,7 @@ export async function POST(request: Request) {
       },
       { status: 503, headers },
     );
-  if (!loginAttemptAllowed())
+  if (!(await loginAttemptAllowed()))
     return Response.json(
       { error: "Too many attempts. Try again in 15 minutes." },
       { status: 429, headers },
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     /* Invalid JSON is a failed login. */
   }
   if (typeof password !== "string" || !validAdminPassword(password)) {
-    recordLoginFailure();
+    await recordLoginFailure();
     return Response.json(
       { error: "Incorrect Admin password." },
       { status: 401, headers },

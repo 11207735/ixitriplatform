@@ -39,7 +39,7 @@ const publicProfile = (guide: AdminGuide) => ({
 });
 async function applicant() {
   const token = (await cookies()).get(applicationCookie)?.value;
-  const id = token ? readGuideToken(token, "application") : null;
+  const id = token ? await readGuideToken(token, "application") : null;
   return id;
 }
 export async function GET() {
@@ -49,7 +49,7 @@ export async function GET() {
       { status: 503, headers },
     );
   const id = await applicant();
-  const guide = readSharedPlatform().state.guides.find(
+  const guide = (await readSharedPlatform()).state.guides.find(
     (item) => item.id === id,
   );
   return guide
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
         { status: 413, headers },
       );
     const input = JSON.parse(body);
-    const { state, revision } = readSharedPlatform();
+    const { state, revision } = await readSharedPlatform();
     // Whitelist fields; no client-supplied status, counters or verification codes.
     const guide = createApplication(
       {
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
     );
     const passwordHash = await hashGuidePassword(input.password);
     if (
-      !saveGuideApplication(
+      !(await saveGuideApplication(
         {
           ...state,
           guides: [guide, ...state.guides],
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
         revision,
         guide.id,
         passwordHash,
-      )
+      ))
     )
       return Response.json(
         { error: "Please retry your application." },
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
       );
     (await cookies()).set(
       applicationCookie,
-      issueGuideToken(guide.id, "application"),
+      await issueGuideToken(guide.id, "application"),
       guideCookieOptions(request, applicationSessionSeconds),
     );
     return Response.json(
@@ -161,7 +161,7 @@ export async function PATCH(request: Request) {
       { status: 400, headers },
     );
   }
-  const { state, revision } = readSharedPlatform();
+  const { state, revision } = await readSharedPlatform();
   const guide = state.guides.find((item) => item.id === id);
   if (!guide)
     return Response.json(
@@ -206,13 +206,13 @@ export async function PATCH(request: Request) {
         verificationAttempts: (guide.verificationAttempts ?? 0) + 1,
       };
   if (
-    !saveSharedPlatform(
+    !(await saveSharedPlatform(
       {
         ...state,
         guides: state.guides.map((item) => (item.id === id ? next : item)),
       },
       revision,
-    )
+    ))
   )
     return Response.json(
       { error: "Your application changed. Try again." },
@@ -229,17 +229,17 @@ export async function PATCH(request: Request) {
       { status: verificationStopped(next) ? 423 : 400, headers },
     );
   (await cookies()).delete(applicationCookie);
-  if (!guidePasswordHash(guide.id)) {
+  if (!(await guidePasswordHash(guide.id))) {
     (await cookies()).set(
       setupCookie,
-      issueGuideToken(guide.id, "setup"),
+      await issueGuideToken(guide.id, "setup"),
       guideCookieOptions(request, setupSessionSeconds),
     );
     return Response.json({ verified: true, needsPassword: true }, { headers });
   }
   (await cookies()).set(
     guideCookie,
-    issueGuideToken(guide.id, "session"),
+    await issueGuideToken(guide.id, "session"),
     guideCookieOptions(request),
   );
   return Response.json({ verified: true }, { headers });

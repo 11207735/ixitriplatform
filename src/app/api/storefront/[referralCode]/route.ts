@@ -12,7 +12,7 @@ export async function GET(
       { error: "Shared shops are not configured." },
       { status: 503, headers },
     );
-  const snapshot = getSharedStorefront((await params).referralCode);
+  const snapshot = await getSharedStorefront((await params).referralCode);
   if (!snapshot)
     return Response.json(
       { error: "Guide shop not found." },
