@@ -109,9 +109,9 @@ export function SiteShell({
               memories, and creative souls.
             </p>
             <small>
-              Shared sample collection.
+              Explore the IXITRI collection.
               <br />
-              Illustrative imagery and display prices.
+              Purchases are completed on Etsy.
             </small>
           </div>
           {footerColumns.map((column) => (

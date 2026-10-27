@@ -1,5 +1,5 @@
-import { demoGuides } from "@/features/admin/fixtures";
-import { catalogProducts } from "@/features/products/catalog";
+import { demoGuides } from "./admin";
+import { catalogProducts } from "./catalog";
 import type { GuideWalletSummary, Money } from "@/domain/types";
 import type {
   GuideProfile,
@@ -7,7 +7,7 @@ import type {
   GuideCommissionTransaction,
   GuideProductCatalogItem,
   GuidePayoutRequest,
-} from "./types";
+} from "@/features/guides/types";
 const source = demoGuides[0];
 const usd = (amountMinor: number): Money => ({ amountMinor, currency: "USD" });
 export const partnerProfile: GuideProfile = {

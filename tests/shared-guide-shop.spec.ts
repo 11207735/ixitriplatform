@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { initialPlatformState } from "../src/features/platform/initial-state";
+import { initialPlatformState } from "./fixtures/platform";
 import {
   normalizeSharedProducts,
   saveSharedProduct,

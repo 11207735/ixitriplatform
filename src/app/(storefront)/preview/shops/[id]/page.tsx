@@ -4,7 +4,7 @@ import {
   LocalShop,
   SharedShopPreview,
 } from "@/features/storefront/components/local-shop";
-import { AdminDemoProvider } from "@/features/admin/demo-context";
+import { AdminProvider } from "@/features/admin/admin-context";
 import {
   adminAuthConfigured,
   isAdminAuthenticated,
@@ -34,9 +34,9 @@ export default async function LocalShopPage({
       return <AdminSignIn configured={adminAuthConfigured()} />;
     return (
       <Suspense fallback={<p>Loading shared shop…</p>}>
-        <AdminDemoProvider shared={shared}>
+        <AdminProvider shared={shared}>
           <SharedShopPreview />
-        </AdminDemoProvider>
+        </AdminProvider>
       </Suspense>
     );
   }

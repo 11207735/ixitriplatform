@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { catalogProducts } from "../src/features/products/catalog";
+import { catalogProducts } from "./fixtures/catalog";
 import { getGuideStoreProducts } from "../src/features/platform/shop-catalog";
 import { selectMainProduct } from "../src/features/storefront/shop-presentation";
 

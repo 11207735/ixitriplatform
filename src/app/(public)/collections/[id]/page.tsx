@@ -19,7 +19,7 @@ export default async function CollectionPage({
   return (
     <LocalCollection
       id={(await params).id}
-      referral={getMarketplaceReferral(query)}
+      referral={await getMarketplaceReferral(query)}
       language={single(query, "lang")}
     />
   );

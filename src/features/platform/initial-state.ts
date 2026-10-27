@@ -1,19 +1,17 @@
-import { demoProducts, demoGuides, demoAudit } from "@/features/admin/fixtures";
-import { defaultGuideShops } from "./shop-catalog";
-import { demoBankTransfers } from "./transfer-fixtures";
 import type { PlatformState } from "./store";
 
 export const initialPlatformState: PlatformState = {
   sharedGuideShopInitialized: true,
   saleConfirmations: [],
+  orderReviews: [],
   guideShopDefaultsInitialized: true,
   transferHistoryInitialized: true,
-  transfers: demoBankTransfers,
+  transfers: [],
   collections: [],
-  shops: defaultGuideShops,
-  products: demoProducts,
-  guides: demoGuides,
-  audit: demoAudit,
+  shops: {},
+  products: [],
+  guides: [],
+  audit: [],
   gifts: [],
   messages: [],
   cards: {},
@@ -25,5 +23,5 @@ export const initialPlatformState: PlatformState = {
     supportEmail: "",
   },
   presence: {},
-  selectedGuide: demoGuides[0].id,
+  selectedGuide: "",
 };

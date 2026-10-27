@@ -35,9 +35,9 @@ export default async function GuideStorefrontPage({
       </Suspense>
     );
   }
-  const guide = getStorefrontGuide(referralCode);
+  const guide = await getStorefrontGuide(referralCode);
   if (!guide) notFound();
-  const products = getStorefrontProducts(guide);
+  const products = await getStorefrontProducts(guide);
   const selectedId =
     typeof query.product === "string" ? query.product : undefined;
   if (

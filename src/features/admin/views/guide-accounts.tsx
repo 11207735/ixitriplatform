@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Eye, KeyRound } from "lucide-react";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import type { AdminGuide } from "../types";
 import { DataTable } from "../components/data-table";
 import {
@@ -22,7 +22,7 @@ function AccountDetails({
   guide: AdminGuide;
   onClose: () => void;
 }) {
-  const { shared } = useAdminDemo();
+  const { shared } = useAdmin();
   const [resetUrl, setResetUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -157,7 +157,7 @@ function AccountDetails({
 }
 
 export function GuideAccountsView() {
-  const { guides, shared } = useAdminDemo();
+  const { guides, shared } = useAdmin();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Plus, Pencil, Eye, Trash2 } from "lucide-react";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import type { AdminProduct } from "../types";
 import { DataTable } from "../components/data-table";
 import {
@@ -19,7 +19,7 @@ import { ProductCommissionForm } from "../components/product-commission-form";
 import { ProductCover } from "../components/product-cover";
 import { formatMoney } from "@/lib/format";
 export function ProductsView() {
-  const { products, saveProduct, deleteProduct } = useAdminDemo();
+  const { products, saveProduct, deleteProduct } = useAdmin();
   const [query, setQuery] = useState("");
   const [productType, setProductType] = useState("all");
   const [status, setStatus] = useState("all");
@@ -51,7 +51,7 @@ export function ProductsView() {
     <>
       <SectionIntro
         title="Your digital & physical collection"
-        description="Product presentation, Etsy destinations and commission policy previews."
+        description="Manage saved products, Etsy destinations and commission policies."
         actions={
           <button
             className="ad-button ad-primary"
@@ -98,6 +98,8 @@ export function ProductsView() {
         </SearchToolbar>
         <DataTable
           label="Digital and physical products"
+          emptyTitle="No products yet"
+          emptyDescription="Add a product to start building the catalog."
           rows={rows}
           columns={[
             {
@@ -172,7 +174,7 @@ export function ProductsView() {
                       status: p.status === "active" ? "inactive" : "active",
                     })
                   }
-                  aria-label={`${p.status === "active" ? "Deactivate" : "Activate"} ${p.title} in demo`}
+                  aria-label={`${p.status === "active" ? "Deactivate" : "Activate"} ${p.title}`}
                 >
                   <StatusBadge status={p.status} />
                 </button>
@@ -273,8 +275,7 @@ export function ProductsView() {
             ]}
           />
           <BackendNotice>
-            Demo Etsy URLs are sample destinations and are not linked to live
-            purchase actions.
+            Purchases are enabled only for approved Etsy listing destinations.
           </BackendNotice>
           <button
             className="ad-button ad-primary"
@@ -289,8 +290,8 @@ export function ProductsView() {
       )}
       {deleting && (
         <ConfirmationDialog
-          title="Delete this demo product?"
-          description={`“${deleting.title}” will be removed from the local preview. No historical order, attribution or ledger record is changed. Reload to restore demo products.`}
+          title="Delete this product?"
+          description={`“${deleting.title}” will be removed from the shared catalog. Historical sale and transfer records are preserved.`}
           onClose={() => setDeleting(null)}
           onConfirm={() => {
             deleteProduct(deleting.id);

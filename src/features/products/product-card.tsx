@@ -27,9 +27,9 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="muted">{product.subtitle}</p>
         <div className="product-bottom">
           <span>
-            {formatMoney(product.price)} <small>sample price</small>
+            {formatMoney(product.price)} <small>catalog price</small>
           </span>
-          <Link href="/r/GUIDE_ABDE">
+          <Link href="/products">
             Explore <ArrowUpRight size={16} />
           </Link>
         </div>

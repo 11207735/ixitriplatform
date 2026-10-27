@@ -4,6 +4,7 @@ import { isProductVideoSource } from "@/features/products/preview-video";
 import { catalogCategories } from "@/features/products/catalog";
 import { normalizeSharedGuideCode } from "@/features/storefront/shared-contract";
 import { isMessageLink } from "./message-links";
+import { validOrderReview } from "./order-reviews";
 
 const object = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
@@ -33,6 +34,16 @@ const image = (value: unknown) =>
       )));
 
 export function validPlatformState(value: unknown): value is PlatformState {
+  if (
+    object(value) &&
+    value.orderReviews !== undefined &&
+    (!Array.isArray(value.orderReviews) ||
+      value.orderReviews.length > 100000 ||
+      !value.orderReviews.every(validOrderReview) ||
+      new Set(value.orderReviews.map((row) => `${row.shopId}/${row.id}`))
+        .size !== value.orderReviews.length)
+  )
+    return false;
   if (
     object(value) &&
     value.sharedGuideShopInitialized !== undefined &&
@@ -83,7 +94,14 @@ export function validPlatformState(value: unknown): value is PlatformState {
           Number.isFinite(Date.parse(sale.confirmedAt)) &&
           (sale.updatedAt === undefined ||
             (text(sale.updatedAt, 100) &&
-              Number.isFinite(Date.parse(sale.updatedAt)))),
+              Number.isFinite(Date.parse(sale.updatedAt)))) &&
+          (sale.purchaseEvidence === undefined ||
+            (object(sale.purchaseEvidence) &&
+              text(sale.purchaseEvidence.reference, 1000) &&
+              sale.purchaseEvidence.reference.trim().length >= 10 &&
+              sale.purchaseEvidence.reviewedBy === "admin" &&
+              text(sale.purchaseEvidence.reviewedAt, 100) &&
+              Number.isFinite(Date.parse(sale.purchaseEvidence.reviewedAt)))),
       ))
   )
     return false;

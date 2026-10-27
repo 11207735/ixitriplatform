@@ -8,7 +8,7 @@ import {
 } from "@/features/platform/store";
 import { reviewProfileEditing } from "@/features/platform/profile-editing";
 import { GuideCard } from "@/features/platform/guide-card";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import type { AdminGuide, AdminLanguage, DemoGuideStatus } from "../types";
 import { DataTable } from "../components/data-table";
 import {
@@ -24,7 +24,7 @@ import {
 } from "../components/primitives";
 import { NumericValue } from "@/components/ui/numeric-value";
 import { formatMoney } from "@/lib/format";
-import { demoOrders } from "../fixtures";
+import { ConfirmedSaleOrders } from "../components/confirmed-sale-orders";
 import Link from "next/link";
 function GuideDetailsPanel({
   guide,
@@ -35,7 +35,7 @@ function GuideDetailsPanel({
   onClose: () => void;
   editInitially?: boolean;
 }) {
-  const { saveGuide } = useAdminDemo();
+  const { saveGuide } = useAdmin();
   const platform = usePlatform();
   const [tab, setTab] = useState(editInitially ? "profile" : "activity");
   const [error, setError] = useState("");
@@ -82,8 +82,8 @@ function GuideDetailsPanel({
       {tab === "profile" ? (
         <form className="ad-form" onSubmit={submit}>
           <BackendNotice>
-            Preview edits only. Codes are permanently assigned and cannot be
-            edited here.
+            Profile changes are saved to the platform. Codes are permanently
+            assigned.
           </BackendNotice>
           {error && (
             <p className="ad-form-error" role="alert">
@@ -115,7 +115,7 @@ function GuideDetailsPanel({
                 ))}
               </select>
             </Field>
-            <Field label="Approval status (preview)">
+            <Field label="Approval status">
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as DemoGuideStatus)}
@@ -134,14 +134,14 @@ function GuideDetailsPanel({
                   className="ad-button"
                   onClick={() => setStatus("approved")}
                 >
-                  Preview approval
+                  Approve
                 </button>
                 <button
                   type="button"
                   className="ad-button ad-danger-outline"
                   onClick={() => setStatus("rejected")}
                 >
-                  Preview rejection
+                  Reject
                 </button>
               </>
             )}
@@ -151,7 +151,7 @@ function GuideDetailsPanel({
                 className="ad-button ad-danger-outline"
                 onClick={() => setStatus("suspended")}
               >
-                Preview suspension
+                Suspend
               </button>
             ) : (
               guide.status === "suspended" && (
@@ -160,7 +160,7 @@ function GuideDetailsPanel({
                   className="ad-button"
                   onClick={() => setStatus("approved")}
                 >
-                  Preview reactivation
+                  Reactivate
                 </button>
               )
             )}
@@ -175,7 +175,7 @@ function GuideDetailsPanel({
               minLength={8}
               maxLength={1000}
               rows={3}
-              placeholder="Explain this preview change…"
+              placeholder="Explain this change…"
             />
           </Field>
           <div className="ad-dialog-actions">
@@ -183,7 +183,7 @@ function GuideDetailsPanel({
               Cancel
             </button>
             <button type="submit" className="ad-button ad-primary">
-              Save demo guide
+              Save guide
             </button>
           </div>
         </form>
@@ -198,27 +198,11 @@ function GuideDetailsPanel({
             Design & assign QR card <QrCode size={16} />
           </Link>
           <p className="ad-break ad-mono">{url}</p>
-          <CopyControl value={url} label="Copy sample referral link" />
+          <CopyControl value={url} label="Copy referral link" />
         </div>
       ) : tab === "history" ? (
         <>
-          <BackendNotice>
-            Illustrative attribution history. No real transactions or evidence
-            are available.
-          </BackendNotice>
-          <DataTable
-            label="Guide attribution history"
-            rows={demoOrders.filter((order) => order.guideId === guide.id)}
-            columns={[
-              { key: "id", label: "Order", render: (o) => o.id },
-              { key: "date", label: "Date", render: (o) => o.date },
-              {
-                key: "status",
-                label: "Verification",
-                render: (o) => <StatusBadge status={o.status} />,
-              },
-            ]}
-          />
+          <ConfirmedSaleOrders guideId={guide.id} />
         </>
       ) : (
         <>
@@ -245,8 +229,8 @@ function GuideDetailsPanel({
               ["Created date", guide.createdAt],
               ["Preferred language", guide.language],
               ["Referral / Etsy promo code", guide.code],
-              ["Total referral visits", guide.visits.toLocaleString("en")],
-              ["Outbound Etsy clicks", guide.clicks.toLocaleString("en")],
+              ["Total referral visits", "No tracking data available"],
+              ["Outbound Etsy clicks", "No tracking data available"],
               ["Total confirmed sales", guide.sales],
               ["Lifetime commission", formatMoney(guide.lifetime)],
               ["Pending balance", formatMoney(guide.pending)],
@@ -261,7 +245,7 @@ function GuideDetailsPanel({
             className="ad-button ad-primary"
             onClick={() => setTab("profile")}
           >
-            <Pencil size={15} /> Edit demo profile
+            <Pencil size={15} /> Edit profile
           </button>
         </>
       )}
@@ -343,7 +327,7 @@ function ProfileEditRequests() {
   );
 }
 export function GuidesView({ performance = false }: { performance?: boolean }) {
-  const { guides } = useAdminDemo();
+  const { guides } = useAdmin();
   const platform = usePlatform();
   const [now, setNow] = useState(0);
   useEffect(() => {
@@ -379,7 +363,14 @@ export function GuidesView({ performance = false }: { performance?: boolean }) {
         (status === "all" || g.status === status),
     )
     .toSorted((a, b) =>
-      sort === "visits" ? b.visits - a.visits : a.name.localeCompare(b.name),
+      sort === "sales"
+        ? (platform.saleConfirmations ?? [])
+            .filter((sale) => sale.guideId === b.id)
+            .reduce((sum, sale) => sum + sale.quantity, 0) -
+          (platform.saleConfirmations ?? [])
+            .filter((sale) => sale.guideId === a.id)
+            .reduce((sum, sale) => sum + sale.quantity, 0)
+        : a.name.localeCompare(b.name),
     );
   return (
     <>
@@ -389,7 +380,7 @@ export function GuidesView({ performance = false }: { performance?: boolean }) {
         }
         description={
           performance
-            ? "Lifetime illustrative activity by guide; visits and clicks do not establish a sale."
+            ? "Recorded sales and commissions by guide. No tracking data available for visits or clicks."
             : "Review onboarding, preferred languages and stable guide codes."
         }
       />
@@ -423,11 +414,13 @@ export function GuidesView({ performance = false }: { performance?: boolean }) {
             onChange={(e) => setSort(e.target.value)}
           >
             <option value="name">Name A–Z</option>
-            <option value="visits">Most visits</option>
+            <option value="sales">Most confirmed sales</option>
           </select>
         </SearchToolbar>
         <DataTable
           label="Guide partners"
+          emptyTitle="No guides yet"
+          emptyDescription="Guide registrations will appear here."
           rows={rows}
           columns={[
             {
@@ -468,12 +461,7 @@ export function GuidesView({ performance = false }: { performance?: boolean }) {
             {
               key: "visits",
               label: "Visits / clicks",
-              render: (g) => (
-                <span>
-                  {g.visits.toLocaleString("en")} /{" "}
-                  {g.clicks.toLocaleString("en")}
-                </span>
-              ),
+              render: (g) => <span>No tracking data available</span>,
             },
             {
               key: "sales",

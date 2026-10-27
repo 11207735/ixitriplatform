@@ -1,12 +1,6 @@
-import {
-  catalogProducts,
-  type CatalogLanguage,
-  type CatalogProduct,
-} from "./catalog";
-/** Read-only demo repository. Admin edits are session previews, not persistence. */
-export function getPublicProducts(
-  source: readonly CatalogProduct[] = catalogProducts,
-) {
+import { type CatalogLanguage, type CatalogProduct } from "./catalog";
+/** Public product projection; callers supply the saved platform catalog. */
+export function getPublicProducts(source: readonly CatalogProduct[]) {
   return source
     .filter(
       (p) =>
@@ -36,8 +30,11 @@ export function getPublicProducts(
     }));
 }
 export type PublicProduct = ReturnType<typeof getPublicProducts>[number];
-export function getProductBySlug(slug: string) {
-  return catalogProducts.find(
+export function getProductBySlug(
+  slug: string,
+  source: readonly CatalogProduct[],
+) {
+  return source.find(
     (p) =>
       p.status === "active" &&
       p.publicCollection &&

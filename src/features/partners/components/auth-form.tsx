@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { GuideVerificationStep } from "@/features/guides/components/verification-step";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { Eye, EyeOff, ArrowUpRight, LockKeyhole } from "lucide-react";
-import { DemoNotice, PartnerField, Feedback } from "./primitives";
+import { PlatformNotice, PartnerField, Feedback } from "./primitives";
 import { validateBankDetails } from "@/features/platform/applications";
 import type { AdminGuide } from "@/features/admin/types";
 import type { GuidePayoutMethod } from "@/features/guides/types";
@@ -71,12 +71,12 @@ export function PayoutDetails({
   if (method !== "bank_transfer")
     return (
       <fieldset className="pk-payout-placeholder" disabled>
-        <legend>Illustrative wallet details</legend>
+        <legend>Mobile wallet unavailable</legend>
         <div className="pk-form-grid">
           {[
-            ["Provider Name", "Demo Mobile Wallet"],
-            ["Wallet Account Holder", "Sample Guide"],
-            ["Wallet Phone Number", "+212 ••• ••• DEMO"],
+            ["Provider Name", "Not configured"],
+            ["Wallet Account Holder", ""],
+            ["Wallet Phone Number", ""],
           ].map(([label, value]) => (
             <PartnerField label={label} key={label}>
               <input value={value} readOnly />
@@ -207,7 +207,7 @@ export function AuthForm({
       !/^\+?[\d\s()-]{8,22}$/.test(String(data.get("phone") ?? ""))
     )
       validation.push(
-        "Use a sample phone number with 8–22 digits, spaces or punctuation.",
+        "Use a phone number with 8–22 digits, spaces or punctuation.",
       );
     if (register && String(data.get("name") ?? "").trim().length < 3)
       validation.push("Full name must contain at least 3 characters.");
@@ -369,10 +369,10 @@ export function AuthForm({
               : "Sign in whenever you need your guide dashboard. Your session lasts 24 hours."}
           </p>
         ) : (
-          <DemoNotice>
+          <PlatformNotice>
             Registration saves a sample application in this browser for Admin
             review. Use sample details; passwords are never stored.
-          </DemoNotice>
+          </PlatformNotice>
         )}
         {sessionEnded && !register && (
           <p role="status">
@@ -426,7 +426,7 @@ export function AuthForm({
                   required
                   minLength={3}
                   maxLength={100}
-                  placeholder="Sample Guide"
+                  placeholder=""
                   autoComplete="off"
                 />
               </PartnerField>

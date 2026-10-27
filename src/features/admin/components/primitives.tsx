@@ -9,7 +9,7 @@ import {
 } from "react";
 import { Search, X, Inbox, Copy, Check } from "lucide-react";
 import { useState } from "react";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 export function StatusBadge({ status }: { status: string }) {
   return (
     <span className={`ad-badge ad-badge-${status.replaceAll("_", "-")}`}>
@@ -117,7 +117,7 @@ export function Modal({
       <div className="ad-dialog-inner">
         <header>
           <div>
-            <p className="ad-kicker">DEMO WORKSPACE</p>
+            <p className="ad-kicker">ADMIN WORKSPACE</p>
             <h2 id={titleId}>{title}</h2>
           </div>
           <button
@@ -152,7 +152,7 @@ export function ConfirmationDialog({
           Cancel
         </button>
         <button className="ad-button ad-danger" onClick={onConfirm}>
-          Delete demo product
+          Delete product
         </button>
       </div>
     </Modal>
@@ -189,13 +189,13 @@ export function CopyControl({
   );
 }
 export function BackendNotice({ children }: { children?: ReactNode }) {
-  const { shared } = useAdminDemo();
+  const { shared } = useAdmin();
   return (
     <div className="ad-notice">
       {children ??
         (shared
-          ? "Product and shop settings are saved on the server. Financial records remain illustrative; Etsy verification is configured separately."
-          : "This is a public demo. Records are illustrative; products, applications and partner tools are saved locally in this browser. No live accounts or financial services.")}
+          ? "Platform records are saved on the server. Sales are confirmed by Admin; Etsy verification is configured separately."
+          : "Local workspace. Configure shared storage to save records across devices.")}
     </div>
   );
 }

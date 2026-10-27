@@ -79,9 +79,6 @@ export function AdminSidebar({
                 >
                   <item.icon size={19} strokeWidth={1.6} />
                   <span>{item.label}</span>
-                  {item.label === "Payout Requests" && !collapsed && (
-                    <small>2</small>
-                  )}
                 </Link>
               ))}
             </section>
@@ -99,7 +96,7 @@ export function AdminSidebar({
           <span className="ad-avatar">IO</span>
           <span>
             <strong>IXITRI Owner</strong>
-            <small>Demo workspace</small>
+            <small>Admin workspace</small>
           </span>
         </div>
       </div>

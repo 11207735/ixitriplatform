@@ -12,13 +12,17 @@ export function DataTable<T extends { id: string }>({
   columns,
   label,
   pageSize = 5,
-  preview = true,
+  preview = false,
+  emptyTitle,
+  emptyDescription,
 }: {
   rows: T[];
   columns: Column<T>[];
   label: string;
   pageSize?: number;
   preview?: boolean;
+  emptyTitle?: string;
+  emptyDescription?: string;
 }) {
   const [page, setPage] = useState(1);
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
@@ -28,7 +32,7 @@ export function DataTable<T extends { id: string }>({
   return (
     <>
       {rows.length === 0 ? (
-        <EmptyState />
+        <EmptyState title={emptyTitle} description={emptyDescription} />
       ) : (
         <div
           className="ad-table-scroll"
@@ -38,7 +42,7 @@ export function DataTable<T extends { id: string }>({
           <table className="ad-table" role="table">
             <caption className="sr-only">
               {label}
-              {preview ? " — illustrative demo records" : ""}
+              {preview ? " — local workspace records" : ""}
             </caption>
             <thead role="rowgroup">
               <tr role="row">

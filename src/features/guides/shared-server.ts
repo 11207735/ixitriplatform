@@ -44,9 +44,9 @@ export async function getPrivateGuideSnapshot() {
     transfers: state.transfers.filter(
       (transfer) => transfer.guideId === guide.id,
     ),
-    saleConfirmations: (state.saleConfirmations ?? []).filter(
-      (sale) => sale.guideId === guide.id,
-    ),
+    saleConfirmations: (state.saleConfirmations ?? [])
+      .filter((sale) => sale.guideId === guide.id)
+      .map(({ purchaseEvidence: _purchaseEvidence, ...sale }) => sale),
     cards: state.cards[guide.id] ? { [guide.id]: state.cards[guide.id] } : {},
     audit: [],
     presence: {},

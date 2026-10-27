@@ -1,6 +1,6 @@
 import { openGuide } from "./guide-auth-helpers";
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { initialPlatformState } from "../../src/features/platform/initial-state";
+import { initialPlatformState } from "../fixtures/platform";
 import {
   normalizeSharedProducts,
   saveSharedProduct,

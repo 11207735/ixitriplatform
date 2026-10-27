@@ -1,15 +1,15 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { FlaskConical, X, ArrowUpRight } from "lucide-react";
+import { Database, X, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { AdminDemoProvider, useAdminDemo } from "../demo-context";
+import { AdminProvider, useAdmin } from "../admin-context";
 import { AdminSidebar } from "./admin-sidebar";
 import { AdminHeader } from "./admin-header";
 import { Modal } from "./primitives";
 function Workspace({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const { message, notify, shared } = useAdminDemo();
+  const { message, notify, shared } = useAdmin();
   return (
     <div className={`admin-app ${collapsed ? "ad-collapsed" : ""}`}>
       <a href="#admin-main" className="ad-skip">
@@ -25,12 +25,12 @@ function Workspace({ children }: { children: ReactNode }) {
         <AdminHeader onMenu={() => setDrawer(true)} />
         <div className="ad-demo-banner">
           <span>
-            <FlaskConical size={14} />
-            <strong>{shared ? "Shared workspace" : "Demo workspace"}</strong>
+            <Database size={14} />
+            <strong>{shared ? "Shared workspace" : "Admin workspace"}</strong>
             <span>
               {shared
                 ? "Product and shop changes are saved on the server and shared across devices."
-                : "Local demo · products and guide tools saved in this browser · no live Etsy connection"}
+                : "Local workspace · no shared storage configured"}
             </span>
           </span>
           <Link href="/">
@@ -42,7 +42,7 @@ function Workspace({ children }: { children: ReactNode }) {
         </main>
         <footer className="ad-footer">
           <span>
-            IXITRI Admin <span>·</span> UI preview
+            IXITRI Admin <span>·</span> Platform workspace
           </span>
           <span>Purchases happen exclusively on Etsy.</span>
         </footer>
@@ -75,8 +75,8 @@ export function AdminShell({
   shared?: boolean;
 }) {
   return (
-    <AdminDemoProvider shared={shared}>
+    <AdminProvider shared={shared}>
       <Workspace>{children}</Workspace>
-    </AdminDemoProvider>
+    </AdminProvider>
   );
 }

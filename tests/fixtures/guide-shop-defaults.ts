@@ -1,4 +1,4 @@
-import type { CatalogImage, CatalogProduct } from "./catalog";
+import type { CatalogImage, CatalogProduct } from "@/features/products/catalog";
 
 /** Artwork windows from the supplied design; the surrounding UI is rendered in HTML. */
 export function referenceArtwork(

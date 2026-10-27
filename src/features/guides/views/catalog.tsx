@@ -13,7 +13,7 @@ import { formatMoney } from "@/lib/format";
 import {
   PartnerBadge,
   PartnerDialog,
-  DemoNotice,
+  PlatformNotice,
 } from "@/features/partners/components/primitives";
 export function GuideCatalog() {
   const platform = usePlatform();
@@ -54,7 +54,7 @@ export function GuideCatalog() {
     try {
       await navigator.clipboard.writeText(url.href);
       setMessage(
-        "Sample product referral link copied. It opens IXITRI, never Etsy directly.",
+        "Product referral link copied. It opens IXITRI, never Etsy directly.",
       );
     } catch {
       setMessage(`Copy manually: ${url.href}`);
@@ -65,10 +65,7 @@ export function GuideCatalog() {
       <div className="pk-page-intro">
         <p className="pk-eyebrow">THE PARTNER COLLECTION</p>
         <h1>Product catalog</h1>
-        <p>
-          Shared admin catalog definitions. All prices, language tags and
-          commissions are illustrative.
-        </p>
+        <p>Products and commission policies saved by Admin.</p>
       </div>
       <div className="pk-catalog-toolbar">
         <label className="pk-search">
@@ -134,7 +131,7 @@ export function GuideCatalog() {
                 <p>{p.description}</p>
                 <dl className="pk-catalog-prices">
                   <div>
-                    <dt>Etsy displayed price · demo</dt>
+                    <dt>Etsy displayed price</dt>
                     <dd>{formatMoney(p.price)}</dd>
                   </div>
                   <div>
@@ -193,12 +190,11 @@ export function GuideCatalog() {
           </button>
         </div>
       )}
-      <DemoNotice>
+      <PlatformNotice>
         Display prices do not change Etsy checkout. Promo references apply only
-        when the equivalent coupon is verified on Etsy. Inactive sample products
-        cannot be shared. Admin catalog edits are saved in this browser and
-        appear here. Public product pages retain the sample catalog.
-      </DemoNotice>
+        when the equivalent coupon is verified on Etsy. Inactive products cannot
+        be shared. Saved Admin catalog changes appear here.
+      </PlatformNotice>
       {selected && (
         <PartnerDialog
           title={selected.product.title}
@@ -249,14 +245,14 @@ export function GuideCatalog() {
               <dd>Unverified on Etsy</dd>
             </div>
             <div>
-              <dt>Sample Etsy listing identifier</dt>
+              <dt>Etsy listing identifier</dt>
               <dd>{selected.product.etsyListingId}</dd>
             </div>
           </dl>
-          <DemoNotice>
+          <PlatformNotice>
             No live Etsy listing or active coupon has been verified. Purchases
             will happen exclusively on Etsy.
-          </DemoNotice>
+          </PlatformNotice>
           {selected.product.status === "active" && storePath && (
             <Link
               className="pk-button pk-primary"

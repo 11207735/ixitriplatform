@@ -15,7 +15,7 @@ import { ImageUpload } from "@/features/platform/image-upload";
 import { isCatalogImageSource } from "@/features/products/images";
 import { GuideStorefront } from "@/features/storefront/components/storefront";
 import { selectMainProduct } from "@/features/storefront/shop-presentation";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import { ProductForm } from "../components/product-form";
 import { Field, Modal } from "../components/primitives";
 import type { AdminProduct } from "../types";
@@ -24,7 +24,7 @@ export function StoreDesignEditor() {
   const id = "platform";
   const state = usePlatform();
 
-  const { saveProduct } = useAdminDemo();
+  const { saveProduct } = useAdmin();
   const saved = getSharedShopSettings(state)?.design;
   const [draft, setDraft] = useState<ShopDesign | null>(null);
   const [panel, setPanel] = useState<"appearance" | "main" | null>(null);

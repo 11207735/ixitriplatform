@@ -15,6 +15,11 @@ export type SaleConfirmation = {
   note: string;
   confirmedAt: string;
   updatedAt?: string;
+  purchaseEvidence?: {
+    reference: string;
+    reviewedAt: string;
+    reviewedBy: "admin";
+  };
 };
 export type SaleConfirmationInput = {
   id: string;
@@ -24,6 +29,8 @@ export type SaleConfirmationInput = {
   productId?: string;
   reference?: string;
   note?: string;
+  evidenceReference?: string;
+  purchaseEvidenceReviewed?: boolean;
 };
 
 function validateSaleInput(input: SaleConfirmationInput) {
@@ -288,6 +295,15 @@ export function confirmGuideSale(
     return state;
   }
   if (
+    input.purchaseEvidenceReviewed !== true ||
+    typeof input.evidenceReference !== "string" ||
+    input.evidenceReference.trim().length < 10 ||
+    input.evidenceReference.trim().length > 1000
+  )
+    throw new Error(
+      "Review authentic purchase evidence and provide its reference before confirming a sale.",
+    );
+  if (
     reference &&
     confirmations.some(
       (sale) => sale.reference.toLowerCase() === reference.toLowerCase(),
@@ -323,6 +339,11 @@ export function confirmGuideSale(
     reference,
     note,
     confirmedAt: now,
+    purchaseEvidence: {
+      reference: input.evidenceReference.trim(),
+      reviewedAt: now,
+      reviewedBy: "admin",
+    },
   };
   return {
     ...state,

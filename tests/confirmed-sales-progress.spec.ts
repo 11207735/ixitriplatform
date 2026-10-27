@@ -1,6 +1,7 @@
+import { reviewedPurchaseEvidence } from "./fixtures/purchase-evidence";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { initialPlatformState } from "../src/features/platform/initial-state";
+import { initialPlatformState } from "./fixtures/platform";
 import {
   confirmGuideSale,
   deleteGuideSale,
@@ -33,6 +34,7 @@ test("product snapshots, monthly boundaries and transfer references stay consist
   const input = {
     id: randomUUID(),
     promoCode: guide.code,
+    ...reviewedPurchaseEvidence,
     quantity: 2,
     productId: "IX-MOROCCO-SCRAPBOOK",
     unitAmountMinor: 1,
@@ -105,6 +107,7 @@ test("separate currencies remain payable without converting the guide wallet", (
   const next = confirmGuideSale(state, {
     id: randomUUID(),
     promoCode: guide.code,
+    ...reviewedPurchaseEvidence,
     quantity: 3,
     unitAmountMinor: 500,
   });
@@ -177,6 +180,15 @@ test("confirm sell connects product commission, orders, monthly wallet and guide
   await page
     .getByLabel("Order reference (optional)", { exact: true })
     .fill("MONTHLY-ORDER-1");
+  await page
+    .getByLabel("Purchase evidence reference", { exact: true })
+    .fill(reviewedPurchaseEvidence.evidenceReference);
+  await page
+    .getByLabel(
+      "I reviewed authentic purchase evidence and authorize this commission.",
+      { exact: true },
+    )
+    .check();
   await page.getByRole("button", { name: "Confirm sell", exact: true }).click();
   await expect(page.locator(".ad-sale-history")).toContainText(
     "3 × $7.50 = $22.50",

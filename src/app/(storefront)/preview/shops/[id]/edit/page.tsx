@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AdminDemoProvider } from "@/features/admin/demo-context";
+import { AdminProvider } from "@/features/admin/admin-context";
 import { StoreDesignEditor } from "@/features/admin/views/store-design-editor";
 import "@/features/admin/admin.css";
 import "@/features/admin/store-design-editor.css";
@@ -20,9 +20,9 @@ export default async function EditGuideStorePage() {
     return <AdminSignIn configured={adminAuthConfigured()} />;
   return (
     <Suspense fallback={<p>Loading store editor…</p>}>
-      <AdminDemoProvider shared={shared}>
+      <AdminProvider shared={shared}>
         <StoreDesignEditor />
-      </AdminDemoProvider>
+      </AdminProvider>
     </Suspense>
   );
 }

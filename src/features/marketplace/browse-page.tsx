@@ -28,7 +28,7 @@ export async function BrowsePage({
       </div>
       <PublicBrowse
         kind={kind}
-        referral={getMarketplaceReferral(query)}
+        referral={await getMarketplaceReferral(query)}
         initial={{
           type: single(query, "type"),
           category: single(query, "category"),

@@ -37,7 +37,7 @@ import {
 import { saveSharedProduct } from "@/features/platform/shared-products";
 import { useRouter } from "next/navigation";
 import { PlatformView } from "./platform";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 
 function ProductPreview({
   product,
@@ -726,7 +726,7 @@ export function PlatformEditView() {
   );
 }
 export function GuideShopsView() {
-  const { shared } = useAdminDemo();
+  const { shared } = useAdmin();
   return (
     <>
       <SectionIntro

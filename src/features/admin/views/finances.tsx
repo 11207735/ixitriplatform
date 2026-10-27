@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import type { AdminProduct } from "../types";
 import { DataTable } from "../components/data-table";
 import { SectionIntro, Panel } from "../components/primitives";
@@ -10,7 +10,7 @@ import { NumericValue } from "@/components/ui/numeric-value";
 import { formatMoney } from "@/lib/format";
 
 export function FinancialView() {
-  const { products } = useAdminDemo();
+  const { products } = useAdmin();
   const [editing, setEditing] = useState<AdminProduct | null>(null);
   return (
     <>
@@ -25,6 +25,8 @@ export function FinancialView() {
         <DataTable
           preview={false}
           label="Product commission policies"
+          emptyTitle="No products yet"
+          emptyDescription="Add products to configure their commissions."
           rows={products}
           columns={[
             {

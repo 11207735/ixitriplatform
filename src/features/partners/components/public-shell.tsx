@@ -27,7 +27,7 @@ export function PartnerPublicShell({
         <p>Local knowledge. Lasting memories.</p>
         <div>
           <Link href="/">IXITRI public site</Link>
-          <Link href="/guide">Explore demo portal</Link>
+          <Link href="/guide">Open guide portal</Link>
         </div>
       </footer>
     </div>

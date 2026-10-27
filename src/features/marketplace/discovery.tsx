@@ -158,7 +158,7 @@ export function Discovery({
           {results.length} thoughtfully selected finds
           {destination !== "all" ? ` · ${destination}` : ""}
         </span>
-        <span>Sample collection · illustrative imagery & prices</span>
+        <span>Published collection</span>
         {active && (
           <button onClick={reset}>
             Clear Filters <X size={12} />

@@ -1,16 +1,23 @@
 import "server-only";
-import { catalogProducts } from "@/features/products/catalog";
-import { demoGuides } from "@/features/admin/fixtures";
+import {
+  readSharedPlatform,
+  sharedStorageEnabled,
+} from "@/features/platform/server-database";
+import { getShopProducts } from "@/features/platform/shop-catalog";
 import { normalizeGuideCode } from "@/features/referrals/codes";
 import { approvedEtsyDestinations, verifiedStoreCoupons } from "@/config/etsy";
 import { validateEtsyListingUrl, getActivePromotion } from "./rules";
 import type { StorefrontGuide, StorefrontProduct } from "./types";
 import type { CatalogProduct } from "@/features/products/catalog";
 import { getGuideShopName } from "@/features/guides/shop-profile";
-export function getStorefrontGuide(input: string): StorefrontGuide | null {
+export async function getStorefrontGuide(
+  input: string,
+): Promise<StorefrontGuide | null> {
+  if (!sharedStorageEnabled()) return null;
+  const { state } = await readSharedPlatform();
   const code = normalizeGuideCode(input);
   const source = code
-    ? demoGuides.find((guide) => guide.code === code)
+    ? state.guides.find((guide) => guide.code === code)
     : undefined;
   if (!source) return null;
   return {
@@ -27,7 +34,7 @@ export function getStorefrontGuide(input: string): StorefrontGuide | null {
     promoCode: source.code,
     preferredLanguage: source.language,
     status: source.status,
-    dataMode: "demo",
+    dataMode: "shared",
     viewCount: source.visits,
   };
 }
@@ -42,11 +49,12 @@ export function getApprovedEtsyDestination(
     return null;
   return validateEtsyListingUrl(product.etsyUrl, product.etsyListingId);
 }
-export function getStorefrontProducts(
+export async function getStorefrontProducts(
   guide: StorefrontGuide,
-): StorefrontProduct[] {
-  if (guide.status !== "approved") return [];
-  return catalogProducts
+): Promise<StorefrontProduct[]> {
+  if (guide.status !== "approved" || !sharedStorageEnabled()) return [];
+  const { state } = await readSharedPlatform();
+  return getShopProducts(state, "platform")
     .filter((product) => product.status === "active")
     .map((product) => ({
       id: product.id,

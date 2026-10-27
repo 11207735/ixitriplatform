@@ -110,19 +110,6 @@ export function GuideStorefront({
       : guide.name;
   const avatar =
     source?.profileImage || guide.profileImage?.src || design?.profileImage;
-  const defaultAvatar =
-    guide.referralCode === "GUIDE_ABDE"
-      ? {
-          src: "/storefront/guides/abdelilah.jpg",
-          crop: {
-            x: 250,
-            y: 150,
-            size: 640,
-            sourceWidth: 1168,
-            sourceHeight: 1761,
-          },
-        }
-      : undefined;
   const status = source?.status ?? guide.status;
   if (status !== "approved")
     return (
@@ -140,10 +127,10 @@ export function GuideStorefront({
           design?.profileSubtitle ??
           guide.bio ??
           "Digital Product Creator, Scrapbook Lover And Travel & Design",
-        likes: guide.likeCount ?? 1600,
-        views: source?.visits ?? guide.viewCount,
+        likes: guide.likeCount,
+        views: undefined,
         verified: (source?.status ?? guide.status) === "approved",
-        avatar: avatar ? { src: avatar } : defaultAvatar,
+        avatar: avatar ? { src: avatar } : undefined,
       }}
       featuredProduct={active ? adapt(active) : null}
       catalog={products.map(adapt)}
@@ -191,7 +178,7 @@ export function UnavailableStorefront({
       <main className="sf-unavailable-store sf-container">
         <span className="sf-avatar">{guide.name[0]}</span>
         <p className="sf-eyebrow">
-          {m.demo} · {guide.status}
+          {m.storefront} · {guide.status}
         </p>
         <h1>{guide.status === "pending" ? m.pending : m.suspended}</h1>
         <p>{m.inactiveNote}</p>

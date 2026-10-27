@@ -1,11 +1,9 @@
 "use client";
 import { useContext, useSyncExternalStore } from "react";
 import { GuidePlatformContext } from "./guide-context";
+import { PublicPlatformContext } from "./public-context";
 import { emptyPlatformState as initial } from "./empty-state";
-import {
-  type ShopCollection,
-  type ShopSettings,
-} from "./shop-catalog";
+import { type ShopCollection, type ShopSettings } from "./shop-catalog";
 import {
   createApplication,
   generateVerificationCode,
@@ -18,6 +16,7 @@ import { expireMessageHistory } from "./message-retention";
 export { generateVerificationCode } from "./applications";
 import type { BankTransfer } from "./transfers";
 import type { SaleConfirmation } from "./sale-confirmations";
+import type { OrderReview } from "./order-reviews";
 import type {
   AdminGuide,
   AdminProduct,
@@ -61,6 +60,7 @@ export type PlatformSettings = {
 export type PlatformState = {
   sharedGuideShopInitialized?: boolean;
   saleConfirmations?: SaleConfirmation[];
+  orderReviews?: OrderReview[];
   messageDismissals?: Record<string, Record<string, string>>;
   preferences?: {
     platform?: Record<string, string>;
@@ -82,7 +82,8 @@ export type PlatformState = {
   selectedGuide: string;
 };
 
-const key = "ixitri-platform-demo-v1";
+// The legacy demo key is deliberately never read or migrated.
+const key = "ixitri-local-workspace-v2";
 let cachedRaw: string | null | undefined;
 let cached = initial;
 const listeners = new Set<() => void>();
@@ -127,16 +128,6 @@ export async function refreshSharedAdmin() {
       );
     const snapshot = await response.json();
     if (!remoteUsers || dirty || saving) return;
-    // Retain the first authenticated owner's existing browser workspace.
-    if (snapshot.revision === 1 && !remoteState && localStorage.getItem(key)) {
-      remoteState = read();
-      remoteRevision = snapshot.revision;
-      dirty = true;
-      syncStatus({ status: "saving" });
-      listeners.forEach((listener) => listener());
-      void saveSharedAdmin();
-      return;
-    }
     if (snapshot.revision > remoteRevision || !remoteState) {
       remoteState = snapshot.state;
       remoteRevision = snapshot.revision;
@@ -206,6 +197,10 @@ export function retrySharedAdmin() {
 export function connectSharedAdmin() {
   remoteUsers++;
   if (remoteUsers === 1) {
+    if (!dirty && !saving) {
+      remoteState = undefined;
+      remoteRevision = 0;
+    }
     syncStatus({ status: "loading" });
     void refreshSharedAdmin();
     polling = setInterval(() => {
@@ -227,7 +222,7 @@ export function connectSharedAdmin() {
   };
 }
 function read() {
-  if (remoteUsers && remoteState) return remoteState;
+  if (remoteUsers) return remoteState ?? initial;
   if (typeof window === "undefined") return initial;
   let raw: string | null;
   try {
@@ -244,6 +239,7 @@ function read() {
         ...saved,
         sharedGuideShopInitialized: true,
         products: saved.products ?? [],
+        guides: saved.guides ?? [],
         guideShopDefaultsInitialized: true,
         collections: saved.collections ?? [],
         shops: saved.shops ?? {},
@@ -277,8 +273,9 @@ function subscribe(listener: () => void) {
 }
 export function usePlatform() {
   const guideState = useContext(GuidePlatformContext);
+  const publicState = useContext(PublicPlatformContext);
   const state = useSyncExternalStore(subscribe, read, () => initial);
-  return guideState ?? state;
+  return guideState ?? publicState ?? state;
 }
 export function updatePlatform(
   change: (state: PlatformState) => PlatformState,
@@ -307,7 +304,7 @@ export function auditEntry(
 ): DemoAudit {
   return {
     id: crypto.randomUUID(),
-    action: `Local: ${action}`,
+    action: remoteUsers ? action : `Local: ${action}`,
     entity,
     reason,
     date: new Date().toISOString(),

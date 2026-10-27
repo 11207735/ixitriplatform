@@ -1,3 +1,4 @@
+import { readPublicPlatform } from "@/features/platform/public-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -24,7 +25,10 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const p = getProductBySlug((await params).slug);
+  const p = getProductBySlug(
+    (await params).slug,
+    (await readPublicPlatform()).products,
+  );
   return { title: p?.title ?? "Product not found" };
 }
 export default async function ProductDetail({
@@ -34,23 +38,25 @@ export default async function ProductDetail({
   params: Promise<{ slug: string }>;
   searchParams: Promise<MarketplaceQuery>;
 }) {
-  const product = getProductBySlug((await params).slug);
+  const state = await readPublicPlatform();
+  const product = getProductBySlug((await params).slug, state.products);
   if (!product) notFound();
   const query = await searchParams;
-  const referral = getMarketplaceReferral(query);
+  const referral = await getMarketplaceReferral(query);
   const language = single(query, "lang") ?? "en";
   const localized = localizeProduct(product, language);
   const approved = !!getApprovedEtsyDestination(product);
-  const guide = referral ? getStorefrontGuide(referral) : null;
+  const guide = referral ? await getStorefrontGuide(referral) : null;
   const promotion = guide
-    ? getStorefrontProducts(guide).find((p) => p.id === product.id)?.promotion
+    ? (await getStorefrontProducts(guide)).find((p) => p.id === product.id)
+        ?.promotion
     : null;
   const outboundQuery = new URLSearchParams({ lang: language });
   if (referral) outboundQuery.set("ref", referral);
   else outboundQuery.set("source", "public");
   const backQuery = new URLSearchParams({ lang: language });
   if (referral) backQuery.set("ref", referral);
-  const related = getPublicProducts()
+  const related = getPublicProducts(state.products)
     .filter((p) => p.id !== product.id && p.productType === product.productType)
     .slice(0, 4);
   return (
@@ -69,7 +75,7 @@ export default async function ProductDetail({
             {product.productType === "digital"
               ? "DIGITAL DOWNLOAD"
               : "PHYSICAL OBJECT"}{" "}
-            / SAMPLE COLLECTION
+            / IXITRI COLLECTION
           </p>
           <h1>{localized.title}</h1>
           <p>{localized.description}</p>
@@ -79,7 +85,7 @@ export default async function ProductDetail({
               <del style={{ fontSize: 14 }}>{formatMoney(product.price)}</del>
             )}
             <small style={{ fontSize: 10, marginLeft: 12 }}>
-              illustrative display price
+              catalog price
             </small>
           </p>
           <dl>
@@ -100,7 +106,7 @@ export default async function ProductDetail({
               <dd>
                 {product.productType === "digital"
                   ? "For a live digital listing, download availability and file formats are confirmed on Etsy after purchase."
-                  : "Materials, dimensions, production origin, and shipping are unverified in this demo. Confirm them on the seller’s live Etsy listing."}
+                  : "Confirm materials, dimensions, production origin, and shipping on the seller’s live Etsy listing."}
               </dd>
             </div>
           </dl>
@@ -119,7 +125,7 @@ export default async function ProductDetail({
           <p className="mp-demo-note">
             {approved
               ? "Your purchase is completed on Etsy. IXITRI does not process checkout."
-              : "This sample product has no approved Etsy listing yet. Purchasing will become available when a real destination is configured."}
+              : "This product has no approved Etsy listing yet. Purchasing becomes available when an approved destination is configured."}
           </p>
           {referral && (
             <p className="mp-demo-note">

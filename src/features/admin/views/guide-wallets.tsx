@@ -113,6 +113,8 @@ export function GuideWalletsView() {
         <DataTable
           preview={false}
           label="Guide wallet snapshots"
+          emptyTitle="No guide wallets yet"
+          emptyDescription="Wallets appear after guides register."
           rows={guides}
           columns={[
             {

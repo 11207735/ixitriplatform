@@ -89,7 +89,7 @@ async function cardCanvas(guide: AdminGuide, design: CardDesign) {
   ctx.fillText(guide.code, 45, 650);
   ctx.font = "22px Arial";
   ctx.fillText(
-    "Local demo card • Purchases on Etsy • Coupon unverified",
+    "Guide partner card • Purchases on Etsy • Coupon unverified",
     45,
     700,
   );

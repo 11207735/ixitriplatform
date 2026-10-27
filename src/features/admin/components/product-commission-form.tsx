@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { flushSharedAdmin } from "@/features/platform/store";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import type { AdminProduct } from "../types";
 import { Field, Modal } from "./primitives";
 
@@ -12,7 +12,7 @@ export function ProductCommissionForm({
   product: AdminProduct;
   onClose: () => void;
 }) {
-  const { saveProduct, shared } = useAdminDemo();
+  const { saveProduct, shared } = useAdmin();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {

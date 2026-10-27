@@ -35,7 +35,7 @@ export function DetailGallery({
         </div>
       )}
       <p className="mp-demo-note">
-        Illustrative sample imagery. Product details require a verified listing.
+        Confirm product details and availability on the seller’s Etsy listing.
       </p>
     </div>
   );

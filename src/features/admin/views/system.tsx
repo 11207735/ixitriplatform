@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePlatform, updatePlatform } from "@/features/platform/store";
 import { ArrowUpRight, Eye, Globe2, ShieldCheck } from "lucide-react";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import {
   Panel,
   SectionIntro,
@@ -17,7 +17,7 @@ import {
 } from "../components/primitives";
 import { DataTable } from "../components/data-table";
 export function LanguagesView() {
-  const { products, notify, saveProduct, shared } = useAdminDemo();
+  const { products, notify, saveProduct, shared } = useAdmin();
   const [productId, setProductId] = useState(products[0]?.id ?? "");
   const [language, setLanguage] = useState("EN");
   const [version, setVersion] = useState(0);
@@ -151,7 +151,7 @@ export function LanguagesView() {
               Cancel edits
             </button>
             <button className="ad-button ad-primary" type="submit">
-              {shared ? "Save translation" : "Save demo translation"}
+              {shared ? "Save translation" : "Save translation"}
             </button>
           </div>
         </form>
@@ -160,14 +160,14 @@ export function LanguagesView() {
   );
 }
 export function PreferencesView({ profile = false }: { profile?: boolean }) {
-  const { notify, log, shared } = useAdminDemo();
+  const { notify, log, shared } = useAdmin();
   const platform = usePlatform();
   const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<Record<string, string>>({
     name: profile ? "IXITRI Owner" : platform.settings.name,
-    email: "owner@example.com",
-    origin: "http://localhost:3000",
+    email: "",
+    origin: typeof window === "undefined" ? "" : window.location.origin,
     timezone: "Africa/Casablanca",
     settlement: "14",
     policy:
@@ -220,8 +220,8 @@ export function PreferencesView({ profile = false }: { profile?: boolean }) {
     }
     log(
       profile ? "profile preferences" : "platform settings",
-      profile ? "demo-owner" : "demo-platform",
-      "Preview values only; no account, policy or server settings changed.",
+      profile ? "owner" : "platform",
+      "Administrator preferences updated.",
     );
     notify(
       shared
@@ -265,7 +265,7 @@ export function PreferencesView({ profile = false }: { profile?: boolean }) {
               />
             </Field>
             {profile ? (
-              <Field label="Email (sample only)">
+              <Field label="Email">
                 <input
                   type="email"
                   required
@@ -350,7 +350,7 @@ export function PreferencesView({ profile = false }: { profile?: boolean }) {
               Cancel edits
             </button>
             <button type="submit" className="ad-button ad-primary">
-              Save demo preferences
+              Save preferences
             </button>
           </div>
         </form>
@@ -363,14 +363,14 @@ export function PreferencesView({ profile = false }: { profile?: boolean }) {
   );
 }
 export function AuditLogsView() {
-  const { audit } = useAdminDemo();
+  const { audit } = useAdmin();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<(typeof audit)[number] | null>(null);
   return (
     <>
       <SectionIntro
         title="A transparent trail of decisions"
-        description="Synthetic history and local session actions, separated from future trusted audit records."
+        description="Recorded platform changes and administrator actions."
       />
       <BackendNotice>
         This browser history is not an authoritative audit log. Production audit
@@ -384,7 +384,7 @@ export function AuditLogsView() {
           placeholder="Search audit actions or references"
         />
         <DataTable
-          label="Demo audit history"
+          label="Platform audit history"
           rows={audit.filter((a) =>
             `${a.action} ${a.entity} ${a.reason}`
               .toLowerCase()
@@ -404,7 +404,7 @@ export function AuditLogsView() {
             {
               key: "actor",
               label: "Actor",
-              render: () => "Demo owner (unauthenticated)",
+              render: () => "Not recorded",
             },
             { key: "date", label: "Date", render: (a) => a.date.slice(0, 10) },
             {
@@ -412,7 +412,7 @@ export function AuditLogsView() {
               label: "Source",
               render: (a) => (
                 <StatusBadge
-                  status={a.id.startsWith("DEMO-") ? "sample" : "preview"}
+                  status={a.action.startsWith("Local:") ? "local" : "platform"}
                 />
               ),
             },
@@ -433,18 +433,15 @@ export function AuditLogsView() {
         />
       </Panel>
       {selected && (
-        <Modal title="Preview audit details" onClose={() => setSelected(null)}>
+        <Modal title="Audit details" onClose={() => setSelected(null)}>
           <DetailGrid
             items={[
               ["Action", selected.action],
               ["Reference", selected.entity],
               ["Reason", selected.reason],
               ["Timestamp", selected.date],
-              ["Authenticated actor", "None — browser preview only"],
-              [
-                "Before / after",
-                "Not recorded in demo. Required in the future server audit contract.",
-              ],
+              ["Authenticated actor", "Not recorded"],
+              ["Before / after", "Not recorded for this entry."],
             ]}
           />
         </Modal>
@@ -454,7 +451,7 @@ export function AuditLogsView() {
 }
 export function LogoutView() {
   const router = useRouter();
-  const { shared } = useAdminDemo();
+  const { shared } = useAdmin();
   const [error, setError] = useState("");
   if (shared)
     return (

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { catalogProducts } from "../src/features/products/catalog";
+import { catalogProducts } from "./fixtures/catalog";
 const publicProducts = catalogProducts.filter(
   (p) =>
     p.status === "active" && p.publicCollection && p.productType === "digital",

@@ -1,7 +1,7 @@
 {
   "name": "ixitri",
   "version": "0.1.0",
-  "description": "IXITRI — Morocco tourist referrals, Phase 01",
+  "description": "IXITRI \u2014 Morocco tourist referrals, Phase 01",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -47,15 +47,16 @@
     "cf": "^1.0.0-beta.21",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.1",
+    "jiti": "^2.7.0",
     "jsqr": "^1.4.0",
+    "miniflare": "5.20261019.2-beta",
     "pngjs": "^7.0.0",
     "postcss": "^8.5.31",
     "prettier": "^3.9.10",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
     "vite": "^8.3.0",
-    "vite-css-modules": "^1.16.0",
-    "miniflare": "5.20261019.2-beta"
+    "vite-css-modules": "^1.16.0"
   },
   "engines": {
     "node": ">=22.13.0"

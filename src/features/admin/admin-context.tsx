@@ -16,7 +16,7 @@ import {
 } from "@/features/platform/store";
 import { saveSharedProduct } from "@/features/platform/shared-products";
 import type { AdminProduct, AdminGuide, DemoAudit } from "./types";
-interface DemoContext {
+interface AdminContext {
   shared: boolean;
   products: AdminProduct[];
   guides: AdminGuide[];
@@ -30,8 +30,8 @@ interface DemoContext {
   message: string;
   log: (action: string, entity: string, reason: string) => void;
 }
-const Context = createContext<DemoContext | null>(null);
-export function AdminDemoProvider({
+const Context = createContext<AdminContext | null>(null);
+export function AdminProvider({
   children,
   shared = false,
 }: {
@@ -127,8 +127,8 @@ export function AdminDemoProvider({
         ),
       };
     });
-    log("product removed", id, "Removed from demo only.");
-    notify("Product removed from the local catalog.");
+    log("product removed", id, "Removed from the shared catalog.");
+    notify("Product removed from the catalog.");
   }
   function saveGuide(guide: AdminGuide, reason: string) {
     updatePlatform((s) => ({
@@ -198,8 +198,8 @@ export function AdminDemoProvider({
     </Context.Provider>
   );
 }
-export function useAdminDemo() {
+export function useAdmin() {
   const ctx = useContext(Context);
-  if (!ctx) throw new Error("Admin components require AdminDemoProvider");
+  if (!ctx) throw new Error("Admin components require AdminProvider");
   return ctx;
 }

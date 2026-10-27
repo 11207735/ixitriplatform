@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/format";
 import { Panel } from "./primitives";
 import { DataTable } from "./data-table";
 
-export function ConfirmedSaleOrders() {
+export function ConfirmedSaleOrders({ guideId }: { guideId?: string }) {
   const state = usePlatform();
   return (
     <Panel
@@ -16,7 +16,11 @@ export function ConfirmedSaleOrders() {
       <DataTable
         preview={false}
         label="Admin confirmed orders"
-        rows={state.saleConfirmations ?? []}
+        emptyTitle="No orders yet"
+        emptyDescription="Confirmed sales will appear here once recorded by Admin."
+        rows={(state.saleConfirmations ?? [])
+          .filter((sale) => !guideId || sale.guideId === guideId)
+          .toSorted((a, b) => b.confirmedAt.localeCompare(a.confirmedAt))}
         columns={[
           {
             key: "reference",

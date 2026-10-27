@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { initialPlatformState } from "../../src/features/platform/initial-state";
+import { initialPlatformState } from "../fixtures/platform";
 import type { PlatformState } from "../../src/features/platform/store";
 
 import { getGuideShopName } from "../../src/features/guides/shop-profile";

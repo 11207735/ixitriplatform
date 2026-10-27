@@ -18,5 +18,5 @@ export default async function PortalLayout({
       </SharedGuideProvider>
     );
   }
-  return <GuideShell>{children}</GuideShell>;
+  redirect("/guide/login?reason=session");
 }

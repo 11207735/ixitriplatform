@@ -1,4 +1,3 @@
-import { guideShopProducts } from "./guide-shop-defaults";
 import type { CatalogProduct } from "./catalog";
 
 export function isProductVideoSource(src: string) {
@@ -12,13 +11,10 @@ export function isProductVideoSource(src: string) {
   }
 }
 
-/** Older saved catalogs can use the corresponding seeded product's reel. */
+/** Only use the preview explicitly saved on the product. */
 export function productPreviewVideo(
   product: Pick<CatalogProduct, "id" | "previewVideo">,
 ) {
-  const src =
-    product.previewVideo === undefined
-      ? guideShopProducts.find((item) => item.id === product.id)?.previewVideo
-      : product.previewVideo;
+  const src = product.previewVideo;
   return src && isProductVideoSource(src) ? src : undefined;
 }

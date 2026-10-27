@@ -9,7 +9,6 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { getGuideSharingPath } from "../store-links";
 import { Store, ArrowUpRight } from "lucide-react";
-import { partnerProfile } from "../fixtures";
 import type { AdminGuide } from "@/features/admin/types";
 import type { GuidePayoutMethod } from "../types";
 import {
@@ -51,7 +50,7 @@ function ProfileEditor({ guide }: { guide: AdminGuide }) {
     }
   }
   const [method, setMethod] = useState<GuidePayoutMethod>(
-    (guide.payoutMethod as GuidePayoutMethod) ?? partnerProfile.payout.method,
+    (guide.payoutMethod as GuidePayoutMethod) ?? "bank_transfer",
   );
   const [version, setVersion] = useState(0);
   const [message, setMessage] = useState("");
@@ -262,7 +261,7 @@ function ProfileEditor({ guide }: { guide: AdminGuide }) {
                   setVersion((v) => v + 1);
                   setMethod(
                     (guide.payoutMethod as GuidePayoutMethod) ??
-                      partnerProfile.payout.method,
+                      "bank_transfer",
                   );
                   setError("");
                   setMessage(

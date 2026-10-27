@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, Copy, Search } from "lucide-react";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import {
   usePlatform,
   updatePlatform,
@@ -23,19 +23,14 @@ import { Modal, Panel, Field } from "../components/primitives";
 
 export function ConfirmSalesView() {
   const state = usePlatform();
-  const { shared } = useAdminDemo();
+  const { shared } = useAdmin();
   const params = useSearchParams();
   const [code, setCode] = useState(params.get("code") ?? "");
   const [quantity, setQuantity] = useState("1");
   const products = state.products.filter(
     (product) => product.status === "active" && !product.sourceProductId,
   );
-  const [productId, setProductId] = useState(
-    products.find((product) => product.id === "IX-MOROCCO-SCRAPBOOK")?.id ??
-      products.find((product) => product.id === "IX-P101")?.id ??
-      products[0]?.id ??
-      "",
-  );
+  const [productId, setProductId] = useState(products[0]?.id ?? "");
   const product = products.find((item) => item.id === productId);
   const [historyCode, setHistoryCode] = useState("all");
   const [historyLimit, setHistoryLimit] = useState(30);
@@ -88,6 +83,8 @@ export function ConfirmSalesView() {
       unitAmountMinor: amountMinor,
       reference: String(data.get("reference") ?? ""),
       note: String(data.get("note") ?? ""),
+      evidenceReference: String(data.get("evidenceReference") ?? ""),
+      purchaseEvidenceReviewed: data.get("purchaseEvidenceReviewed") === "on",
     };
     try {
       if (shared) {
@@ -179,7 +176,7 @@ export function ConfirmSalesView() {
     <>
       <Panel
         title="Confirm sell"
-        subtitle="Enter the guide’s promo code, choose a product and confirm the sale."
+        subtitle="Review authentic purchase evidence, select the guide and product, then record the sale. Etsy verification is manual."
       >
         <form onSubmit={submit} className="ad-form ad-form-padded">
           <Field
@@ -291,6 +288,31 @@ export function ConfirmSalesView() {
               onChange={() => setRequestId(null)}
             />
           </Field>
+          <Field
+            label="Purchase evidence reference"
+            hint="Reference a seller receipt, order export, or other authentic purchase evidence. Keep sensitive evidence in protected storage."
+          >
+            <textarea
+              name="evidenceReference"
+              required
+              minLength={10}
+              maxLength={1000}
+              rows={2}
+              disabled={busy}
+              onChange={() => setRequestId(null)}
+            />
+          </Field>
+          <label className="ad-checkbox">
+            <input
+              type="checkbox"
+              name="purchaseEvidenceReviewed"
+              required
+              disabled={busy}
+              onChange={() => setRequestId(null)}
+            />
+            I reviewed authentic purchase evidence and authorize this
+            commission.
+          </label>
           <Field label="Sale note (optional)">
             <textarea
               name="note"

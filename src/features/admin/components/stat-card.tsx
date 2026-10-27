@@ -9,11 +9,11 @@ export function StatCard({
 }: {
   label: string;
   value: string;
-  change: number;
+  change?: number;
   detail: string;
   icon: LucideIcon;
 }) {
-  const up = change >= 0;
+  const up = (change ?? 0) >= 0;
   return (
     <article className="ad-stat-card">
       <div className="ad-stat-main">
@@ -23,10 +23,12 @@ export function StatCard({
             <strong>
               <NumericValue value={value} />
             </strong>
-            <span className={`ad-trend ${up ? "positive" : "negative"}`}>
-              {up ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}{" "}
-              {Math.abs(change).toFixed(1)}%
-            </span>
+            {change !== undefined && (
+              <span className={`ad-trend ${up ? "positive" : "negative"}`}>
+                {up ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}{" "}
+                {Math.abs(change).toFixed(1)}%
+              </span>
+            )}
           </div>
         </div>
         <span className="ad-stat-icon">

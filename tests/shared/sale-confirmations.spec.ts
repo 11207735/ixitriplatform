@@ -1,3 +1,4 @@
+import { reviewedPurchaseEvidence } from "../fixtures/purchase-evidence";
 import { openGuide } from "./guide-auth-helpers";
 import {
   test,
@@ -5,7 +6,7 @@ import {
   type Page,
   type APIRequestContext,
 } from "@playwright/test";
-import { initialPlatformState } from "../../src/features/platform/initial-state";
+import { initialPlatformState } from "../fixtures/platform";
 import { randomUUID } from "node:crypto";
 import {
   confirmGuideSale,
@@ -61,6 +62,7 @@ test("USD confirmations preserve other wallet currencies", () => {
   const next = confirmGuideSale(state, {
     id: randomUUID(),
     promoCode: guide.code,
+    ...reviewedPurchaseEvidence,
     quantity: 2,
     unitAmountMinor: 500,
   });
@@ -124,6 +126,15 @@ test("promo-code confirmation updates only its guide across devices, with $5 per
     await page
       .getByLabel("Sale note (optional)", { exact: true })
       .fill("Customer used your promo code for three products.");
+    await page
+      .getByLabel("Purchase evidence reference", { exact: true })
+      .fill(reviewedPurchaseEvidence.evidenceReference);
+    await page
+      .getByLabel(
+        "I reviewed authentic purchase evidence and authorize this commission.",
+        { exact: true },
+      )
+      .check();
     await page
       .getByRole("button", { name: "Confirm sell", exact: true })
       .click();
@@ -209,6 +220,7 @@ test("sale messages keep amounts readable and long details full-width on phones"
     data: {
       id: randomUUID(),
       promoCode: "GUIDE_ABDE",
+      ...reviewedPurchaseEvidence,
       quantity: 1,
       unitAmountMinor: 500,
       reference,
@@ -281,6 +293,7 @@ test("sale confirmations are idempotent and reject duplicate references, invalid
   const input = {
     id: randomUUID(),
     promoCode: "guide_salma",
+    ...reviewedPurchaseEvidence,
     quantity: 2,
     unitAmountMinor: 500,
     reference: "ORDER-RETRY",
@@ -424,6 +437,7 @@ test("history corrections preserve non-USD wallets and reject negative pending e
   const input = {
     id: randomUUID(),
     promoCode: guide.code,
+    ...reviewedPurchaseEvidence,
     quantity: 2,
     unitAmountMinor: 500,
   };
@@ -480,6 +494,7 @@ test("Admin edits and deletes sale history while Overview keeps only aggregate c
   const input = {
     id: randomUUID(),
     promoCode: "GUIDE_ABDE",
+    ...reviewedPurchaseEvidence,
     quantity: 3,
     unitAmountMinor: 500,
     reference: "EDIT-ORIGINAL",
@@ -684,6 +699,7 @@ test("shared product confirmations and concurrent transfers update only the guid
     data: {
       id: randomUUID(),
       promoCode: original.code,
+      ...reviewedPurchaseEvidence,
       productId: "IX-MOROCCO-SCRAPBOOK",
       quantity: 2,
       unitAmountMinor: 1,

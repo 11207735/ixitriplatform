@@ -13,7 +13,7 @@ export default async function ProductsPage({
   return (
     <PublicBrowse
       key={JSON.stringify(query)}
-      referral={getMarketplaceReferral(query)}
+      referral={await getMarketplaceReferral(query)}
       initial={{
         type: single(query, "type"),
         category: single(query, "category"),

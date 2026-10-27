@@ -131,14 +131,7 @@ export function MobileGuideShop({
     return () => cancelAnimationFrame(frame);
   }, [followKey]);
   const copy = product ? productCopy(product, locale) : null;
-  const image =
-    product?.id === "IX-P101"
-      ? {
-          src: "/storefront/morocco-scrapbook.png",
-          alt: "Marrakech and Agafay Morocco scrapbook supplied by the user",
-          kind: "catalog_photo" as const,
-        }
-      : product?.image;
+  const image = product?.image;
   function openPanel(value: "about" | "product") {
     setPanel(value);
     dialog.current?.showModal();
@@ -185,11 +178,11 @@ export function MobileGuideShop({
           </div>
           <div className="sf-mobile-stat">
             <strong>
-              {(guide.reviewRating ?? 4.5).toFixed(1)}
+              {guide.reviewRating?.toFixed(1) ?? "—"}
               <Star size={13} fill="currentColor" />
             </strong>
             <span>{ui.reviews}</span>
-            {guide.reviewRating === undefined && <small>{ui.sample}</small>}
+            {guide.reviewRating === undefined && <small>No reviews yet</small>}
           </div>
         </div>
         <div className="sf-mobile-name">
@@ -243,7 +236,7 @@ export function MobileGuideShop({
                   <BadgeCheck size={10} fill="currentColor" />
                 </span>
               </div>
-              <h1>{product.id === "IX-P101" ? ui.title : copy.title}</h1>
+              <h1>{copy.title}</h1>
               <p>{copy.description}</p>
               <EtsyProductLink
                 product={product}
@@ -338,7 +331,7 @@ export function MobileGuideShop({
         </div>
       )}
       <p className="sf-mobile-preview-note">
-        {m.demo} · {m.unverified}
+        {m.storefront} · {m.unverified}
       </p>
       <nav className="sf-mobile-dock" aria-label="Guide shop navigation">
         <button
@@ -404,7 +397,7 @@ export function MobileGuideShop({
             <ProductImage image={image} width={620} height={620} />
             <div className="sf-mobile-dialog-copy">
               <span>{ui.places}</span>
-              <h2>{product.id === "IX-P101" ? ui.title : copy.title}</h2>
+              <h2>{copy.title}</h2>
               <p>{copy.description}</p>
               <Price product={product} locale={locale} />
               <EtsyProductLink

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { PNG } from "pngjs";
 import jsQR from "jsqr";
-import { catalogProducts } from "../src/features/products/catalog";
+import { catalogProducts } from "./fixtures/catalog";
 import { getShopProducts } from "../src/features/platform/shop-catalog";
 
 test("all guides read the saved catalog and shared exclusions", () => {

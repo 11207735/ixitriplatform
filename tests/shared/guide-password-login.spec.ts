@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { createHmac, randomUUID } from "node:crypto";
-import { initialPlatformState } from "../../src/features/platform/initial-state";
+import { initialPlatformState } from "../fixtures/platform";
 
 const origin = "http://127.0.0.1:3101";
 const headers = { Origin: origin };

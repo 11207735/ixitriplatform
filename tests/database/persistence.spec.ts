@@ -1,3 +1,4 @@
+import { reviewedPurchaseEvidence } from "../fixtures/purchase-evidence";
 import { test, expect } from "@playwright/test";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -7,7 +8,8 @@ import { randomUUID } from "node:crypto";
 import { platformDatabase } from "../../src/features/platform/platform-database";
 import { openSqliteDatabase } from "../../src/features/platform/sqlite-database";
 import type { SqlDatabase } from "../../src/features/platform/database-driver";
-import { initialPlatformState } from "../../src/features/platform/initial-state";
+import { initialPlatformState } from "../fixtures/platform";
+import { initialPlatformState as emptyPlatformState } from "../../src/features/platform/initial-state";
 import { confirmGuideSale } from "../../src/features/platform/sale-confirmations";
 import {
   saveBankTransfer,
@@ -65,6 +67,58 @@ for (const engine of ["sqlite", "d1"] as const) {
     test.afterEach(async () => {
       await runtime?.dispose();
       runtime = undefined;
+    });
+
+    test("an empty production snapshot stays empty across database saves and reads", async () => {
+      const snapshot = await store.read();
+      expect(
+        await store.save(
+          structuredClone(emptyPlatformState),
+          snapshot.revision,
+        ),
+      ).toBe(snapshot.revision + 1);
+      const saved = await store.read();
+      expect(saved.state).toEqual(emptyPlatformState);
+      expect((await store.read()).state).toEqual(emptyPlatformState);
+    });
+
+    test("saved production catalog and financial records survive chunked reads without seeding", async () => {
+      const snapshot = await store.read();
+      const state = structuredClone(emptyPlatformState);
+      state.products = [
+        {
+          ...structuredClone(initialPlatformState.products[0]),
+          id: "IX-P001",
+          title: "Marrakech Scrapbook",
+          price: { amountMinor: 2100, currency: "USD" },
+          commission: { amountMinor: 650, currency: "USD" },
+          image: {
+            src: "data:image/png;base64," + "x".repeat(150000),
+            alt: "Saved product",
+            kind: "catalog_photo",
+          },
+          etsyUrl:
+            "https://www.etsy.com/listing/1234567890123/marrakech-scrapbook",
+        },
+      ];
+      const guide = structuredClone(initialPlatformState.guides[0]);
+      state.guides = [guide];
+      const confirmed = confirmGuideSale(state, {
+        id: randomUUID(),
+        promoCode: guide.code,
+        quantity: 2,
+        unitAmountMinor: 1,
+        productId: "IX-P001",
+        reference: "PERSISTED-ORDER",
+        ...reviewedPurchaseEvidence,
+      });
+      await store.save(confirmed, snapshot.revision);
+      const reopened = platformDatabase(database);
+      expect((await reopened.read()).state).toEqual(confirmed);
+      expect((await reopened.read()).state.products).toEqual(state.products);
+      expect(
+        (await reopened.read()).state.saleConfirmations![0].totalAmountMinor,
+      ).toBe(1300);
     });
 
     test("large uploaded images and Unicode survive chunked saves and stale revisions", async () => {
@@ -182,6 +236,7 @@ for (const engine of ["sqlite", "d1"] as const) {
       const input = {
         id: randomUUID(),
         promoCode: guide.code,
+        ...reviewedPurchaseEvidence,
         quantity: 2,
         unitAmountMinor: 500,
         reference: "ORDER-1",

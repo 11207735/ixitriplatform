@@ -1,4 +1,3 @@
-import { demoGuides } from "@/features/admin/fixtures";
 import type { AdminGuide } from "@/features/admin/types";
 import { normalizeGuideCode } from "@/features/referrals/codes";
 import type { GuideProfile } from "./types";
@@ -14,9 +13,7 @@ export function getGuideStorePath(
     : null;
 }
 
-/** Browser-created guides use the existing local storefront preview. */
+/** Every approved guide shares the canonical referral route. */
 export function getGuideSharingPath(guide: Pick<AdminGuide, "id" | "code">) {
-  return demoGuides.some((row) => row.code === guide.code)
-    ? `/r/${encodeURIComponent(guide.code)}`
-    : `/preview/shops/${encodeURIComponent(guide.id)}`;
+  return `/r/${encodeURIComponent(guide.code)}`;
 }

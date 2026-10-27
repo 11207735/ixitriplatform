@@ -47,7 +47,7 @@ export function MarketplaceCard({
       </Link>
       <div className="mp-card-caption">
         <span>{product.discoveryCategory ?? product.category}</span>
-        <span>Demo</span>
+        <span>IXITRI</span>
       </div>
       <Link href={productPath(product, referral, language)}>
         <h3>{localized.title}</h3>
@@ -55,8 +55,7 @@ export function MarketplaceCard({
       <div className="mp-card-bottom">
         <span>
           {sale !== product.price && <del>{formatMoney(product.price)} </del>}
-          {formatMoney(sale)}{" "}
-          <small>{product.localOnly ? "preview price" : "sample price"}</small>
+          {formatMoney(sale)} <small>{"Listed price"}</small>
         </span>
         <span>
           {product.productType === "digital"

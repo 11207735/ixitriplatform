@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { FileCheck2 } from "lucide-react";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import type { AdminGuide } from "../types";
 import { DataTable } from "../components/data-table";
 import {
@@ -17,7 +17,7 @@ import {
 } from "../components/primitives";
 import { formatMoney } from "@/lib/format";
 export function PromoCodesView() {
-  const { guides, notify, log } = useAdminDemo();
+  const { guides, notify, log } = useAdmin();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [selected, setSelected] = useState<AdminGuide | null>(null);
@@ -121,12 +121,12 @@ export function PromoCodesView() {
             { key: "date", label: "Created", render: (g) => g.createdAt },
             {
               key: "sales",
-              label: "Verified sales (demo)",
+              label: "Confirmed sales",
               render: (g) => g.sales,
             },
             {
               key: "earned",
-              label: "Commission total (demo)",
+              label: "Recorded commissions",
               render: (g) => formatMoney(g.lifetime),
             },
             {
@@ -180,7 +180,7 @@ export function PromoCodesView() {
           </ol>
           <BackendNotice>
             No evidence upload, validation or active-coupon claim occurs in this
-            preview. Enter sample references only.
+            workflow. Draft notes do not verify a coupon.
           </BackendNotice>
           <form className="ad-form" onSubmit={submit}>
             {error && (
@@ -200,7 +200,7 @@ export function PromoCodesView() {
                 />
               </Field>
             </div>
-            <Field label="Evidence review reference (sample only)">
+            <Field label="Evidence review reference">
               <textarea
                 name="evidence"
                 defaultValue={drafts[selected.id]}
@@ -227,7 +227,7 @@ export function PromoCodesView() {
                 Cancel
               </button>
               <button className="ad-button ad-primary" type="submit">
-                Prepare demo review draft
+                Prepare review draft
               </button>
               <button
                 className="ad-button"

@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { initialPlatformState } from "../../src/features/platform/initial-state";
+import { initialPlatformState } from "../fixtures/platform";
 import { whatsappBusinessUrl } from "../../src/config/ixitri-shop";
 
 const origin = "http://127.0.0.1:3101";

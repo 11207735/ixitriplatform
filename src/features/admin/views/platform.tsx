@@ -11,13 +11,13 @@ import {
 import { ImageUpload } from "@/features/platform/image-upload";
 import { GuideCard } from "@/features/platform/guide-card";
 import { SectionIntro, Panel, Field } from "../components/primitives";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import { deleteAdminMessage } from "@/features/platform/message-retention";
 import { isMessageLink } from "@/features/platform/message-links";
 
 export function PlatformView({ section }: { section: string }) {
   const state = usePlatform();
-  const { shared } = useAdminDemo();
+  const { shared } = useAdmin();
   const [feedback, setFeedback] = useState("");
   const [selected, setSelected] = useState(state.guides[0]?.id ?? "");
   const [recipient, setRecipient] = useState("all");
@@ -27,7 +27,8 @@ export function PlatformView({ section }: { section: string }) {
   const [messageBody, setMessageBody] = useState("");
   const visibleGuides = state.guides.filter((item) => {
     const active =
-      item.status === "approved" && (item.clicks > 0 || item.sales > 0);
+      item.status === "approved" &&
+      (state.saleConfirmations ?? []).some((sale) => sale.guideId === item.id);
     return audience === "all" || (audience === "active" ? active : !active);
   });
   const [artwork, setArtwork] = useState<string | null>(null);
@@ -241,7 +242,7 @@ export function PlatformView({ section }: { section: string }) {
               </Field>
               <p className="ad-muted">
                 {visibleGuides.length} guides in this category. Active guides
-                have an approved account and recorded clicks or sales.
+                have an approved account and recorded sale confirmations.
               </p>
               <div
                 className="ad-performance-tips"
@@ -254,7 +255,7 @@ export function PlatformView({ section }: { section: string }) {
                   onClick={() => {
                     setMessageTitle("Thank you for your great work");
                     setMessageBody(
-                      "Your clicks and sales are making a difference. Keep sharing your QR code with travelers and highlight your favorite products.",
+                      "Thank you for sharing IXITRI with travelers. Keep sharing your QR code and highlight your favorite products.",
                     );
                   }}
                 >
@@ -306,7 +307,13 @@ export function PlatformView({ section }: { section: string }) {
                       <span>
                         {g.name}
                         <small className="ad-cell-sub">
-                          {g.clicks} clicks · {g.sales} sales · {g.status}
+                          {(state.saleConfirmations ?? [])
+                            .filter((sale) => sale.guideId === g.id)
+                            .reduce(
+                              (total, sale) => total + sale.quantity,
+                              0,
+                            )}{" "}
+                          confirmed sales · {g.status}
                         </small>
                       </span>
                     </label>
@@ -468,9 +475,8 @@ export function PlatformView({ section }: { section: string }) {
                 Make this card available to the guide
               </label>
               <p className="ad-muted">
-                The guide’s unique QR and name are added automatically. A new
-                demo guide’s QR opens a catalog referral preview; it does not
-                create a live partner account.
+                The guide’s unique QR and name are added automatically. Their QR
+                opens the shared shop with their assigned referral code.
               </p>
             </>
           )}

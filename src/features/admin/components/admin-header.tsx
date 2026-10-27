@@ -11,11 +11,12 @@ import {
   CircleHelp,
 } from "lucide-react";
 import { adminItems } from "../navigation";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import { Modal, EmptyState } from "./primitives";
-import { exportDemoReport } from "./export";
+import { exportPlatformReport } from "./export";
+import { usePlatform } from "@/features/platform/store";
 export function RangeSelect() {
-  const { days, setDays } = useAdminDemo();
+  const { days, setDays } = useAdmin();
   return (
     <label className="ad-range-select">
       <CalendarDays size={16} />
@@ -37,7 +38,8 @@ export function AdminHeader({ onMenu }: { onMenu: () => void }) {
   const title =
     adminItems.find((item) => item.href === pathname)?.label ??
     "Admin workspace";
-  const { days, notify, guides } = useAdminDemo();
+  const { days, notify, guides } = useAdmin();
+  const state = usePlatform();
   const pending = guides.filter((g) => g.status === "pending");
   const profileRequests = guides.filter(
     (g) => g.profileEditStatus === "requested",
@@ -87,7 +89,7 @@ export function AdminHeader({ onMenu }: { onMenu: () => void }) {
             <p>
               Welcome back, IXITRI Owner{" "}
               <span className="ad-greeting-dot">·</span>{" "}
-              <span className="ad-header-demo">Demo</span>
+              <span className="ad-header-demo">Admin</span>
             </p>
           </div>
         </div>
@@ -108,7 +110,7 @@ export function AdminHeader({ onMenu }: { onMenu: () => void }) {
           </button>
           <button
             className="ad-icon-button ad-notification-button"
-            aria-label="Open demo notifications"
+            aria-label="Open notifications"
             onClick={() => setDialog("notifications")}
           >
             <Bell size={19} />
@@ -121,10 +123,8 @@ export function AdminHeader({ onMenu }: { onMenu: () => void }) {
           <button
             className="ad-button ad-primary ad-export"
             onClick={() => {
-              exportDemoReport(days);
-              notify(
-                `Exported ${days}-day sample report. No private or live data included.`,
-              );
+              exportPlatformReport(state, days);
+              notify(`Exported recorded sales for the last ${days} days.`);
             }}
           >
             Export <FolderDown size={16} />
@@ -137,8 +137,8 @@ export function AdminHeader({ onMenu }: { onMenu: () => void }) {
             dialog === "search"
               ? "Find your workspace"
               : dialog === "notifications"
-                ? "Demo notifications"
-                : "About this preview"
+                ? "Notifications"
+                : "About this workspace"
           }
           onClose={() => setDialog(null)}
         >
@@ -176,7 +176,7 @@ export function AdminHeader({ onMenu }: { onMenu: () => void }) {
               <Link href="/admin/applications" onClick={() => setDialog(null)}>
                 {pending.length} guide application
                 {pending.length === 1 ? "" : "s"} await review{" "}
-                <span>Preview only →</span>
+                <span>Review applications →</span>
               </Link>
               {pending.map((g) => (
                 <Link
@@ -201,9 +201,9 @@ export function AdminHeader({ onMenu }: { onMenu: () => void }) {
             </div>
           ) : (
             <p className="ad-muted">
-              This public workspace uses synthetic data. Products and guide
-              updates are stored in this browser. Etsy verification, accounts,
-              ledgers and payouts require an authorized server backend.
+              Product, guide, sale and transfer records are saved in the shared
+              platform workspace. Etsy order imports and traffic tracking are
+              not connected.
             </p>
           )}
         </Modal>

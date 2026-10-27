@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { X, FlaskConical, Check } from "lucide-react";
+import { X, Info, Check } from "lucide-react";
 export function PartnerButtonLink({
   href,
   children,
@@ -55,14 +55,14 @@ export function PartnerPanel({
     </section>
   );
 }
-export function DemoNotice({ children }: { children?: ReactNode }) {
+export function PlatformNotice({ children }: { children?: ReactNode }) {
   return (
     <div className="pk-notice">
-      <FlaskConical size={17} />
+      <Info size={17} />
       <p>
-        <strong>Frontend preview. </strong>
+        <strong>Platform notice. </strong>
         {children ??
-          "All identities, activity and earnings are demo data. No authentication, Etsy verification or financial account is connected."}
+          "Purchases happen on Etsy. Purchase evidence requires authorized manual review before commissions can be recorded."}
       </p>
     </div>
   );

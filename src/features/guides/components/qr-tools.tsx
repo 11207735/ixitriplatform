@@ -4,14 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { Copy, Download, Share2, Printer, ArrowUpRight } from "lucide-react";
-import { partnerProfile } from "../fixtures";
 import type { AdminGuide } from "@/features/admin/types";
 import {
   PartnerPanel,
   PartnerBadge,
 } from "@/features/partners/components/primitives";
 export function useReferralQr(
-  code = partnerProfile.referralCode,
+  code: string,
   path = `/r/${encodeURIComponent(code)}`,
 ) {
   const [qr, setQr] = useState<{
@@ -76,7 +75,7 @@ async function printableCard(
   ctx.font = "56px Georgia";
   ctx.fillText("A little closer to Morocco.", 600, 210);
   ctx.font = "25px Arial";
-  ctx.fillText("SAMPLE CARD · DEMO REFERRAL IDENTITY", 600, 282);
+  ctx.fillText("GUIDE PARTNER CARD", 600, 282);
   ctx.drawImage(image, 260, 422, 680, 680);
   ctx.fillStyle = "#143e32";
   ctx.font = "35px Georgia";
@@ -102,23 +101,19 @@ async function printableCard(
     .slice(0, 3)
     .forEach((line, i) => ctx.fillText(line, 600, 1540 + i * 30));
   ctx.font = "18px Arial";
-  ctx.fillText(
-    "Local preview link — not a production guide assignment.",
-    600,
-    1660,
-  );
+  ctx.fillText("IXITRI guide referral link.", 600, 1660);
   return canvas.toDataURL("image/png");
 }
 export function ReferralActions({
   url,
   compact = false,
   storeMode = false,
-  code = partnerProfile.promoCode,
+  code,
 }: {
   url: string;
   compact?: boolean;
   storeMode?: boolean;
-  code?: string;
+  code: string;
 }) {
   const [message, setMessage] = useState("");
   async function copy(value: string, label: string) {
@@ -135,11 +130,11 @@ export function ReferralActions({
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Discover Morocco with IXITRI · demo",
-          text: `Sample guide code: ${code}. Coupon unverified.`,
+          title: "Discover Morocco with IXITRI",
+          text: `Guide code: ${code}. Coupon unverified.`,
           url,
         });
-        setMessage("Sample referral link shared.");
+        setMessage("Referral link shared.");
       } else await copy(url, "Referral link");
     } catch (error) {
       setMessage(
@@ -154,7 +149,7 @@ export function ReferralActions({
       <div className={`pk-qr-actions ${compact ? "pk-compact-actions" : ""}`}>
         <button
           className="pk-button pk-primary"
-          onClick={() => copy(code, "Sample code")}
+          onClick={() => copy(code, "Promo code")}
         >
           <Copy size={16} /> Copy Code
         </button>
@@ -181,16 +176,12 @@ export function ReferralActions({
 export function QrTools({
   compact = false,
   storeMode = false,
-  guide = {
-    id: partnerProfile.id,
-    name: partnerProfile.name,
-    code: partnerProfile.referralCode,
-  },
+  guide,
   storePath = `/r/${encodeURIComponent(guide.code)}`,
 }: {
   compact?: boolean;
   storeMode?: boolean;
-  guide?: Pick<AdminGuide, "id" | "name" | "code">;
+  guide: Pick<AdminGuide, "id" | "name" | "code">;
   storePath?: string;
 }) {
   const { qr, error } = useReferralQr(guide.code, storePath);
@@ -204,8 +195,8 @@ export function QrTools({
             ? "Your connection, ready to share"
             : "My QR & matching Etsy promo code"
       }
-      description="Real QR · sample identity · coupon unverified"
-      actions={<PartnerBadge status="demo" />}
+      description="Guide referral QR · coupon availability is confirmed on Etsy"
+      actions={<PartnerBadge status="approved" />}
       className={compact ? "pk-qr-compact" : ""}
     >
       <div className="pk-qr-content">
@@ -216,21 +207,21 @@ export function QrTools({
               width={230}
               height={230}
               unoptimized
-              alt={`Scannable demo IXITRI referral QR for ${guide.code}`}
+              alt={`Scannable IXITRI referral QR for ${guide.code}`}
             />
           ) : (
             <div className="pk-qr-loading" role="status">
-              {error || "Generating sample QR…"}
+              {error || "Generating QR…"}
             </div>
           )}
-          <span>DEMO IDENTITY · {guide.name}</span>
+          <span>GUIDE PARTNER · {guide.name}</span>
         </div>
         <div className="pk-qr-details">
           <p className="pk-eyebrow">REFERRAL CODE = ETSY PROMO IDENTIFIER</p>
           <strong className="pk-code">{guide.code}</strong>
           <p>
-            The code belongs to this sample guide. Production codes will be
-            assigned once by the server after approval.
+            This is your assigned guide code. Etsy confirms whether the matching
+            coupon is active.
           </p>
           <PartnerBadge status="unverified" />
           {qr && (
@@ -252,9 +243,9 @@ export function QrTools({
           disabled={!qr}
           onClick={() => {
             if (qr) {
-              downloadImage(qr.image, `ixitri-DEMO-${guide.code}-qr.png`);
+              downloadImage(qr.image, `ixitri-${guide.code}-qr.png`);
               setMessage(
-                "Sample QR downloaded. It contains the local IXITRI referral URL.",
+                "QR downloaded. It contains your IXITRI referral URL.",
               );
             }
           }}
@@ -269,11 +260,9 @@ export function QrTools({
               if (qr) {
                 downloadImage(
                   await printableCard(qr.image, qr.url, guide),
-                  `ixitri-DEMO-${guide.code}-printable-card.png`,
+                  `ixitri-${guide.code}-printable-card.png`,
                 );
-                setMessage(
-                  "Printable sample card downloaded. Coupon status and demo identity are included.",
-                );
+                setMessage("Partner card downloaded.");
               }
             } catch {
               setMessage("Printable card generation failed. Please try again.");
@@ -310,10 +299,10 @@ export function QrTools({
           </Link>
           <div className="pk-print-output">
             <h2>IXITRI PARTNERS</h2>
-            <p>Sample QR card · {guide.name}</p>
+            <p>Partner QR card · {guide.name}</p>
             <Image
               src={qr.image}
-              alt="Sample referral QR for printing"
+              alt="Referral QR for printing"
               width={300}
               height={300}
               unoptimized
@@ -332,31 +321,5 @@ export function QrTools({
         </>
       )}
     </PartnerPanel>
-  );
-}
-export function HeroQr() {
-  const { qr } = useReferralQr();
-  return (
-    <div className="pk-hero-qr">
-      <span className="pk-hero-qr-brand">IXITRI PARTNERS</span>
-      <strong>
-        Carry a little
-        <br />
-        Morocco with you.
-      </strong>
-      {qr ? (
-        <Image
-          src={qr.image}
-          alt="Sample IXITRI referral QR"
-          width={142}
-          height={142}
-          unoptimized
-        />
-      ) : (
-        <div className="pk-hero-qr-placeholder" />
-      )}
-      <code>{partnerProfile.promoCode}</code>
-      <small>Scannable sample · coupon unverified</small>
-    </div>
   );
 }

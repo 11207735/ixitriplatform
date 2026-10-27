@@ -12,7 +12,7 @@ import {
   flushSharedAdmin,
   refreshSharedAdmin,
 } from "@/features/platform/store";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import { GuideProgress } from "../components/guide-progress";
 import { NumericValue } from "@/components/ui/numeric-value";
 import {
@@ -43,7 +43,7 @@ export function BankTransfersView({
   startOpen?: boolean;
 } = {}) {
   const state = usePlatform();
-  const { shared } = useAdminDemo();
+  const { shared } = useAdmin();
   const [editing, setEditing] = useState<BankTransfer | "new" | null>(
     startOpen ? "new" : null,
   );
@@ -175,6 +175,8 @@ export function BankTransfersView({
         <DataTable
           preview={false}
           label="Recorded bank transfers"
+          emptyTitle="No transfers yet"
+          emptyDescription="Recorded transfers will appear here."
           rows={state.transfers.filter(
             (t) => filter === "all" || t.guideId === filter,
           )}

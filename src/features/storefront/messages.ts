@@ -3,9 +3,9 @@ const en = {
   tagline: "A little Morocco, taken home.",
   collection: "The collection",
   how: "How Etsy works",
-  demo: "Demo storefront",
+  storefront: "IXITRI storefront",
   preview:
-    "Sample products and imagery. Visits and clicks are not recorded. Etsy listings and coupons are not connected.",
+    "Visits and clicks are not recorded. Etsy destinations and coupons require separate verification.",
   eyebrow: "A LOCAL CONNECTION. A LASTING MEMORY.",
   welcome: (name: string) => `Welcome to ${name}’s Moroccan Store.`,
   intro:
@@ -44,7 +44,7 @@ const en = {
   results: "products",
   languages: "Languages",
   neutral: "Language-independent",
-  price: "Sample display price",
+  price: "Catalog price",
   discountPrice: "Verified coupon price",
   view: "View This Product on Etsy",
   unavailable: "Etsy listing not connected",
@@ -73,17 +73,17 @@ const en = {
     "Digital item: formats, access and language availability must be confirmed on the real Etsy listing.",
   footer: "Local knowledge. Lasting memories.",
   footerNote:
-    "Display prices are examples. Etsy checkout determines final prices and any shipping or taxes.",
+    "Etsy checkout determines final prices and any shipping or taxes.",
   home: "IXITRI home",
   join: "Become a partner",
-  approved: "Approved guide · demo",
+  approved: "Approved guide",
   pending: "This store is awaiting guide approval.",
   suspended: "This store is currently unavailable.",
   inactiveNote:
     "No storefront purchases or discount claims are enabled for this guide.",
   outTitle: "This Etsy listing isn’t connected yet.",
   outText:
-    "This is a storefront preview. No approved purchase destination is configured and no outbound click has been recorded.",
+    "No approved purchase destination is configured for this product. Outbound click tracking is not configured.",
   outBack: "Return to your guide’s store",
 };
 type Messages = {
@@ -98,9 +98,9 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
     tagline: "Un peu de Maroc, à emporter.",
     collection: "La collection",
     how: "Comment acheter sur Etsy",
-    demo: "Boutique de démonstration",
+    storefront: "Boutique IXITRI",
     preview:
-      "Produits et visuels illustratifs. Les visites et clics ne sont pas enregistrés. Annonces Etsy et coupons non connectés.",
+      "Les visites et clics ne sont pas enregistrés. Les liens et coupons Etsy nécessitent une vérification.",
     eyebrow: "UNE RENCONTRE LOCALE. UN SOUVENIR DURABLE.",
     welcome: (name) => `Bienvenue dans la boutique marocaine d’${name}.`,
     intro:
@@ -136,7 +136,7 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
     results: "produits",
     languages: "Langues",
     neutral: "Indépendant de la langue",
-    price: "Prix affiché illustratif",
+    price: "Prix du catalogue",
     discountPrice: "Prix avec coupon vérifié",
     view: "Voir ce produit sur Etsy",
     unavailable: "Annonce Etsy non connectée",
@@ -165,16 +165,16 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
       "Article numérique : formats, accès et langues à confirmer sur l’annonce Etsy réelle.",
     footer: "Savoir local. Souvenirs durables.",
     footerNote:
-      "Les prix affichés sont des exemples. Le paiement Etsy détermine le prix final, les frais de livraison et les taxes.",
+      "Le paiement Etsy détermine le prix final, les frais de livraison et les taxes.",
     home: "Accueil IXITRI",
     join: "Devenir partenaire",
-    approved: "Guide approuvé · démo",
+    approved: "Guide approuvé",
     pending: "Cette boutique attend l’approbation du guide.",
     suspended: "Cette boutique est actuellement indisponible.",
     inactiveNote: "Achats et promotions ne sont pas activés pour ce guide.",
     outTitle: "Cette annonce Etsy n’est pas encore connectée.",
     outText:
-      "Cette boutique est un aperçu. Aucune destination d’achat n’est approuvée et aucun clic sortant n’a été enregistré.",
+      "Aucune destination d’achat n’est approuvée pour ce produit. Le suivi des clics sortants n’est pas configuré.",
     outBack: "Retour à la boutique de votre guide",
   },
   es: {
@@ -182,9 +182,9 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
     tagline: "Un poco de Marruecos, para llevar.",
     collection: "La colección",
     how: "Cómo comprar en Etsy",
-    demo: "Tienda de demostración",
+    storefront: "Tienda IXITRI",
     preview:
-      "Productos e imágenes de ejemplo. No se registran visitas ni clics. Anuncios y cupones de Etsy sin conectar.",
+      "No se registran visitas ni clics. Los enlaces y cupones de Etsy requieren verificación.",
     eyebrow: "UNA CONEXIÓN LOCAL. UN RECUERDO DURADERO.",
     welcome: (name) => `Bienvenido a la tienda marroquí de ${name}.`,
     intro:
@@ -220,7 +220,7 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
     results: "productos",
     languages: "Idiomas",
     neutral: "Independiente del idioma",
-    price: "Precio de ejemplo",
+    price: "Precio del catálogo",
     discountPrice: "Precio con cupón verificado",
     view: "Ver este producto en Etsy",
     unavailable: "Anuncio de Etsy sin conectar",
@@ -248,18 +248,17 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
     download:
       "Artículo digital: formatos, acceso e idiomas deben confirmarse en el anuncio real de Etsy.",
     footer: "Conocimiento local. Recuerdos duraderos.",
-    footerNote:
-      "Los precios son ejemplos. Etsy determina el precio final, el envío y los impuestos.",
+    footerNote: "Etsy determina el precio final, el envío y los impuestos.",
     home: "Inicio IXITRI",
     join: "Ser socio",
-    approved: "Guía aprobado · demo",
+    approved: "Guía aprobado",
     pending: "Esta tienda espera la aprobación del guía.",
     suspended: "Esta tienda no está disponible.",
     inactiveNote:
       "Las compras y promociones no están activadas para este guía.",
     outTitle: "Este anuncio de Etsy aún no está conectado.",
     outText:
-      "Esta tienda es una vista previa. No hay destino de compra aprobado ni se ha registrado ningún clic saliente.",
+      "No hay destino de compra aprobado para este producto. El seguimiento de clics salientes no está configurado.",
     outBack: "Volver a la tienda de tu guía",
   },
   ar: {
@@ -267,9 +266,9 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
     tagline: "قطعة من المغرب، ترافقك إلى البيت.",
     collection: "المجموعة",
     how: "الشراء على Etsy",
-    demo: "متجر تجريبي",
+    storefront: "متجر IXITRI",
     preview:
-      "منتجات وصور توضيحية. لا تُسجّل الزيارات أو النقرات. روابط Etsy والقسائم غير متصلة.",
+      "لا تُسجّل الزيارات أو النقرات. تتطلب روابط Etsy والقسائم تحققاً منفصلاً.",
     eyebrow: "صلة محلية. ذكرى تدوم.",
     welcome: (name) => `مرحباً بك في متجر ${name} المغربي.`,
     intro:
@@ -301,7 +300,7 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
     results: "منتجات",
     languages: "اللغات",
     neutral: "لا يعتمد على اللغة",
-    price: "سعر تجريبي",
+    price: "سعر الكتالوج",
     discountPrice: "سعر بقسيمة موثقة",
     view: "عرض هذا المنتج على Etsy",
     unavailable: "رابط Etsy غير متصل",
@@ -327,16 +326,16 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
     download:
       "منتج رقمي: تحقق من التنسيقات والوصول واللغات في صفحة Etsy الفعلية.",
     footer: "معرفة محلية. ذكريات تدوم.",
-    footerNote: "الأسعار أمثلة فقط. يحدد Etsy السعر النهائي والشحن والضرائب.",
+    footerNote: "يحدد Etsy السعر النهائي والشحن والضرائب.",
     home: "الرئيسية",
     join: "انضم كشريك",
-    approved: "مرشد معتمد · تجريبي",
+    approved: "مرشد معتمد",
     pending: "هذا المتجر بانتظار اعتماد المرشد.",
     suspended: "هذا المتجر غير متاح حالياً.",
     inactiveNote: "لم تُفعّل عمليات الشراء أو العروض لهذا المرشد.",
     outTitle: "رابط هذا المنتج على Etsy غير متصل بعد.",
     outText:
-      "هذا عرض تجريبي. لا توجد وجهة شراء معتمدة ولم يُسجّل أي نقر خارجي.",
+      "لا توجد وجهة شراء معتمدة لهذا المنتج. تتبع النقرات الخارجية غير مهيأ.",
     outBack: "العودة إلى متجر مرشدك",
   },
 };

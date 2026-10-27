@@ -1,6 +1,11 @@
-import type { AdminGuide, DemoAudit, DemoOrder, DailyTraffic } from "./types";
+import type {
+  AdminGuide,
+  DemoAudit,
+  DemoOrder,
+  DailyTraffic,
+} from "@/features/admin/types";
 const usd = (amountMinor: number) => ({ amountMinor, currency: "USD" });
-export { catalogProducts as demoProducts } from "@/features/products/catalog";
+export { catalogProducts as demoProducts } from "./catalog";
 export const demoGuides: AdminGuide[] = [
   {
     id: "IX-G001",

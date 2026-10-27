@@ -35,14 +35,14 @@ export function GuideProfileMenu() {
         <span className="pk-avatar">{guide.name[0]}</span>
         <span className="pk-profile-menu-name">
           <strong>{guide.name}</strong>
-          <small>Demo partner</small>
+          <small>Guide partner</small>
         </span>
         <ChevronDown size={13} />
       </summary>
       <div className="pk-profile-dropdown">
         <p>
           {guide.name}
-          <small>{guide.code} · demo identity</small>
+          <small>{guide.code}</small>
         </p>
         <MyStoreMenuItem onNavigate={close} />
         <Link href="/guide/store" onClick={close}>

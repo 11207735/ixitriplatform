@@ -1,12 +1,12 @@
-import { rangeData } from "../fixtures";
-/** Only trusted synthetic values are exported. Never export private evidence in the public demo. */
-export function exportDemoReport(days: number) {
-  const rows = rangeData(days);
+import type { PlatformState } from "@/features/platform/store";
+import { dailySales, periodSales } from "@/features/platform/reporting";
+/** Export recorded daily totals only; unavailable traffic and revenue stay absent. */
+export function exportPlatformReport(state: PlatformState, days: number) {
   const csv = [
-    "dataset,date,referral_visits,outbound_etsy_clicks,illustrative_verified_orders,revenue_minor_usd,commission_minor_usd",
-    ...rows.map(
-      (r) =>
-        `DEMO,${r.date},${r.visits},${r.clicks},${r.orders},${r.revenueMinor},${r.commissionMinor}`,
+    "date,confirmed_sales,commission_minor,currency",
+    ...dailySales(periodSales(state, days)).map(
+      (row) =>
+        `${row.date},${row.sales},${row.commissionMinor},${row.currency}`,
     ),
   ].join("\r\n");
   const url = URL.createObjectURL(
@@ -14,7 +14,7 @@ export function exportDemoReport(days: number) {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = `ixitri-DEMO-report-${days}days.csv`;
+  a.download = `ixitri-sales-report-${days}days.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

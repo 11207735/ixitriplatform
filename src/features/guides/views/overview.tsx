@@ -20,11 +20,9 @@ import {
   guideBalances,
 } from "@/features/platform/transfers";
 import { getShopProducts } from "@/features/platform/shop-catalog";
-import { demoOrders } from "@/features/admin/fixtures";
 import { NumericValue } from "@/components/ui/numeric-value";
 import { formatMoney } from "@/lib/format";
 import { PartnerDialog } from "@/features/partners/components/primitives";
-import { partnerProfile, partnerTransactions } from "../fixtures";
 import { TransferList } from "../components/transfer-list";
 import { getGuideInbox } from "../inbox";
 import { SaleDetails } from "../components/sale-details";
@@ -68,38 +66,26 @@ export function GuideOverview() {
       : period === "daily"
         ? date === reportDay
         : date >= from && date <= to);
-  const orders = demoOrders.filter(
-    (o) => o.guideId === guide.id && inPeriod(o.date),
-  );
-  const transactions =
-    guide.id === partnerProfile.id
-      ? partnerTransactions.filter(
-          (t) => inPeriod(t.date) && t.status !== "reversed",
-        )
-      : [];
-  const periodEarnings =
-    transactions.reduce((sum, t) => sum + t.commission.amountMinor, 0) +
-    confirmations
-      .filter(
-        (sale) =>
-          sale.currency === guide.lifetime.currency &&
-          inPeriod(businessDate(new Date(sale.confirmedAt))),
-      )
-      .reduce((sum, sale) => sum + sale.totalAmountMinor, 0);
+  const periodEarnings = confirmations
+    .filter(
+      (sale) =>
+        sale.currency === guide.lifetime.currency &&
+        inPeriod(businessDate(new Date(sale.confirmedAt))),
+    )
+    .reduce((sum, sale) => sum + sale.totalAmountMinor, 0);
   const money = (amountMinor: number) =>
     formatMoney({ amountMinor, currency: guide.lifetime.currency });
   const earned = period === "all" ? guide.lifetime.amountMinor : periodEarnings;
   const sales =
     period === "all"
       ? guide.sales
-      : orders.filter((o) => o.status === "verified").length +
-        confirmations
+      : confirmations
           .filter((sale) => inPeriod(businessDate(new Date(sale.confirmedAt))))
           .reduce((sum, sale) => sum + sale.quantity, 0);
   const products = getShopProducts(state, guide.id).filter(
     (p) => p.status === "active",
   );
-  const featured = products.find((p) => p.id === "IX-P101") ?? products[0];
+  const featured = products[0];
   const periodLabel =
     period === "all"
       ? "Lifetime totals"
@@ -165,18 +151,18 @@ export function GuideOverview() {
         {[
           {
             label: "Total QR Visits",
-            value: period === "all" ? guide.visits.toLocaleString("en") : "—",
+            value: "—",
             icon: ScanLine,
             tone: "green",
           },
           {
             label: "Etsy Clicks",
-            value: period === "all" ? guide.clicks.toLocaleString("en") : "—",
+            value: "—",
             icon: MousePointer2,
             tone: "blue",
           },
           {
-            label: confirmations.length ? "Confirmed Sales" : "Verified Sales",
+            label: "Confirmed Sales",
             value: sales.toLocaleString("en"),
             icon: ShoppingBag,
             tone: "orange",
@@ -195,7 +181,7 @@ export function GuideOverview() {
       </div>
       <p className="gd-period-caption">
         {periodLabel}
-        {period !== "all" && " · daily traffic is not recorded in this preview"}
+        {" · No tracking data available"}
       </p>
       <section className="gd-updates" aria-labelledby="guide-updates-heading">
         <div className="gd-section-title">
@@ -356,36 +342,18 @@ export function GuideOverview() {
                     </div>
                   </article>
                 ))}
-              {!orders.length &&
-                !confirmations.some((sale) =>
-                  inPeriod(businessDate(new Date(sale.confirmedAt))),
-                ) && (
-                  <div className="gd-empty">
-                    <ShoppingBag size={26} />
-                    <strong>No recorded orders in this period</strong>
-                  </div>
-                )}
-              {orders.map((order) => (
-                <article key={order.id}>
-                  <div>
-                    <strong>
-                      {state.products.find((p) => p.id === order.productId)
-                        ?.title ?? order.productId}
-                    </strong>
-                    <small>
-                      {order.date} · {order.id}
-                    </small>
-                  </div>
-                  <div>
-                    <strong>{formatMoney(order.commission)}</strong>
-                    <small>{order.status.replaceAll("_", " ")}</small>
-                  </div>
-                </article>
-              ))}
+              {!confirmations.some((sale) =>
+                inPeriod(businessDate(new Date(sale.confirmedAt))),
+              ) && (
+                <div className="gd-empty">
+                  <ShoppingBag size={26} />
+                  <strong>No recorded orders in this period</strong>
+                </div>
+              )}
               <p className="gd-fine-print">
                 {confirmations.length
                   ? "Includes sales confirmed by Admin. New earnings are pending payout review."
-                  : "Recorded sample orders. Lifetime totals include historical sample activity."}
+                  : "No sales recorded. Sales confirmed by Admin will appear here."}
               </p>
             </div>
           )}
@@ -437,11 +405,7 @@ export function GuideOverview() {
         <Link href={getGuideSharingPath(guide)} className="gd-store-card">
           {featured && (
             <Image
-              src={
-                featured.id === "IX-P101" && !featured.localOnly
-                  ? "/storefront/luxury/morocco-scrapbook-cover.png"
-                  : featured.image.src
-              }
+              src={featured.image.src}
               width={74}
               height={82}
               alt={featured.title}
@@ -451,7 +415,7 @@ export function GuideOverview() {
           <span>
             <strong>My store</strong>
             <span>{featured?.title ?? "Your IXITRI collection"}</span>
-            <small>{guide.sales} verified sales</small>
+            <small>{guide.sales} confirmed sales</small>
           </span>
           <ChevronRight size={23} />
         </Link>
@@ -494,8 +458,8 @@ export function GuideOverview() {
             }}
           >
             <p>
-              Filter the sample commission, order and transfer records by date.
-              QR visits and Etsy clicks are available as lifetime totals only.
+              Filter recorded commissions, orders and transfers by date. No
+              tracking data available for QR visits or Etsy clicks.
             </p>
             <label>
               From

@@ -20,10 +20,9 @@ export default function AboutPage() {
           make personal.
         </p>
         <p>
-          Our current collection is a sample catalog. Product previews and
-          prices are illustrative; file details, licenses, and availability must
-          be confirmed on an approved Etsy listing. Clothing images show design
-          mockups, and garments are not included.
+          Explore the saved IXITRI catalog. Confirm file details, licenses,
+          final prices, and availability on an approved Etsy listing. Clothing
+          images show design mockups, and garments are not included.
         </p>
       </section>
     </>

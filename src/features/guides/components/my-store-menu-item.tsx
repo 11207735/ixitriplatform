@@ -19,6 +19,6 @@ export function MyStoreMenuItem({
       <Store size={20} strokeWidth={1.6} /> My Store
     </Link>
   ) : (
-    <span className="pk-store-inactive">Store: {guide.status} · demo</span>
+    <span className="pk-store-inactive">Store: {guide.status}</span>
   );
 }

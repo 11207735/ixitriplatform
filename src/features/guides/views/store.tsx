@@ -25,51 +25,47 @@ import { formatMoney } from "@/lib/format";
 import {
   PartnerPanel,
   PartnerBadge,
-  DemoNotice,
+  PlatformNotice,
 } from "@/features/partners/components/primitives";
 import { QrTools } from "../components/qr-tools";
 function StorePerformanceCards({ guide }: { guide: AdminGuide }) {
-  const clickRate = guide.visits
-    ? `${((100 * guide.clicks) / guide.visits).toFixed(1)}%`
-    : "—";
   return (
     <div className="pk-guide-metrics">
       {[
         {
           label: "Total store visits",
-          value: guide.visits.toLocaleString("en"),
-          caption: "Sample QR / storefront visits",
+          value: "—",
+          caption: "No tracking data available",
           icon: ScanLine,
         },
         {
           label: "Etsy outbound clicks",
-          value: guide.clicks.toLocaleString("en"),
-          caption: "Demo history · tracking unavailable",
+          value: "—",
+          caption: "No tracking data available",
           icon: MousePointer2,
         },
         {
-          label: "Verified Etsy sales",
+          label: "Admin confirmed sales",
           value: String(guide.sales),
-          caption: "Synthetic reconciled sales",
+          caption: "Recorded sales",
           icon: BadgeCheck,
         },
         {
           label: "Click-through rate",
-          value: clickRate,
-          caption: "Clicks ÷ visits · not sales",
+          value: "—",
+          caption: "No tracking data available",
           icon: TrendingUp,
         },
         {
-          label: "Verified commission earnings",
+          label: "Recorded commission earnings",
           value: formatMoney(guide.lifetime),
-          caption: `Illustrative lifetime gross · ${guide.lifetime.currency}`,
+          caption: `Recorded lifetime commissions · ${guide.lifetime.currency}`,
           icon: Wallet,
         },
       ].map((item) => (
         <article className="pk-metric-card" key={item.label}>
           <span>
             <item.icon size={20} />
-            <small>DEMO</small>
           </span>
           <p>{item.label}</p>
           <strong>{item.value}</strong>
@@ -103,11 +99,11 @@ function StoreCatalogPreview({
     try {
       if (share && navigator.share) {
         await navigator.share({
-          title: "IXITRI sample store product",
-          text: "Sample product · Etsy coupon unverified",
+          title: "IXITRI store product",
+          text: "Etsy coupon unverified",
           url: url.href,
         });
-        setMessage("Sample product link shared.");
+        setMessage("Product link shared.");
       } else {
         await navigator.clipboard.writeText(url.href);
         setMessage("Product store link copied.");
@@ -124,7 +120,7 @@ function StoreCatalogPreview({
     <PartnerPanel
       title="Your visible store collection"
       description={`Read-only central catalog · default customer language ${guide.language} · neutral physical items remain visible`}
-      actions={<PartnerBadge status="demo" />}
+      actions={<PartnerBadge status="approved" />}
     >
       <div className="pk-store-catalog">
         {products.map(({ product }) => (
@@ -229,7 +225,7 @@ export function GuideStoreOverview() {
           <section className="pk-store-identity">
             <span className="pk-avatar">{name[0]}</span>
             <div>
-              <span>DEMO GUIDE IDENTITY</span>
+              <span>GUIDE PARTNER</span>
               <h3>{name}’s Moroccan Store</h3>
               <p>
                 {guide.city} · {guide.code}
@@ -237,7 +233,7 @@ export function GuideStoreOverview() {
             </div>
             <span className="pk-store-identity-status">
               <PartnerBadge status="approved" />
-              <small>Store activation · demo only</small>
+              <small>Store active</small>
             </span>
             <span className="pk-store-identity-language">
               <Globe2 size={17} /> Customer language: {guide.language}
@@ -300,10 +296,10 @@ export function GuideStoreOverview() {
                   <ExternalLink size={16} />
                 </Link>
               </div>
-              <DemoNotice>
+              <PlatformNotice>
                 Tourist pages expose public product information only. No live
                 visits, clicks or purchases are tracked.
-              </DemoNotice>
+              </PlatformNotice>
             </PartnerPanel>
           </div>
           <StoreCatalogPreview
@@ -314,10 +310,10 @@ export function GuideStoreOverview() {
           />
         </>
       ) : (
-        <DemoNotice>
+        <PlatformNotice>
           Store activation awaits approval. No public purchase or share actions
           are enabled for this guide.
-        </DemoNotice>
+        </PlatformNotice>
       )}
     </section>
   );

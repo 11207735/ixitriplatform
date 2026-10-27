@@ -6,7 +6,7 @@ import ts from "typescript";
 
 const root = new URL("../", import.meta.url);
 const source = await readFile(
-  new URL("src/features/products/guide-shop-defaults.ts", root),
+  new URL("tests/fixtures/guide-shop-defaults.ts", root),
   "utf8",
 );
 const compiled = ts.transpileModule(source, {

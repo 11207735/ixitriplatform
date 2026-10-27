@@ -18,7 +18,6 @@ import {
   X,
 } from "lucide-react";
 import type { CatalogImage } from "@/features/products/catalog";
-import { guideShopProducts } from "@/features/products/guide-shop-defaults";
 import {
   isProductVideoSource,
   productPreviewVideo,
@@ -93,34 +92,6 @@ export interface IXITRIMobileShopProps {
   onLanguageChange?: (language: string) => void;
 }
 
-// Existing standalone preview fixtures; guide routes supply their own records.
-export const demoProfile: ShopProfile = {
-  id: "nourdine-preview",
-  name: "Nourdine",
-  subtitle: "Digital Product Creator, Scrapbook Lover And Travel & Design",
-  verified: false,
-};
-export const demoCatalog: ShopProduct[] = guideShopProducts.map((product) => ({
-  id: product.id,
-  localOnly: true,
-  productType: product.productType,
-  title: product.title,
-  image: product.image.src,
-  imageCrop: product.image.crop,
-  description: product.description,
-  subtitle: product.subtitle ?? "Digital Download",
-  price: new Intl.NumberFormat("en", {
-    style: "currency",
-    currency: product.price.currency,
-  }).format(product.price.amountMinor / 100),
-  promoCode: "",
-  categoryId: product.category,
-  destinations: product.destinations ?? [],
-  travelTypes: [],
-  gallery: product.gallery,
-  previewVideo: productPreviewVideo(product),
-}));
-export const demoFeaturedProduct = demoCatalog[0];
 const faq = [
   {
     question: "What is included in the product?",
@@ -265,8 +236,8 @@ function ProductCard({
 }
 
 export default function IXITRIMobileShop({
-  profile = demoProfile,
-  featuredProduct = demoFeaturedProduct,
+  profile = { id: "platform", name: "IXITRI", subtitle: "", verified: false },
+  featuredProduct,
   catalog,
   collections = [],
   supportEmail,
@@ -284,13 +255,7 @@ export default function IXITRIMobileShop({
   const params = useSearchParams();
   const locale = parseStoreLocale(params.get("lang") ?? language);
   const ui = shopCopy[locale];
-  const products =
-    catalog ??
-    (featuredProduct === demoFeaturedProduct
-      ? demoCatalog
-      : featuredProduct
-        ? [featuredProduct]
-        : []);
+  const products = catalog ?? (featuredProduct ? [featuredProduct] : []);
   const [liked, setLiked] = useState(false);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("");

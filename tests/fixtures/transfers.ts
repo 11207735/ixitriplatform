@@ -1,4 +1,4 @@
-import type { BankTransfer } from "./transfers";
+import type { BankTransfer } from "@/features/platform/transfers";
 
 export const demoBankTransfers: BankTransfer[] = [
   {

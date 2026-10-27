@@ -13,8 +13,15 @@ import {
 import { useState } from "react";
 import { GuideApplicationsView } from "./applications";
 import { monthlyPayoutDate } from "@/features/platform/payout-schedule";
-import { useAdminDemo } from "../demo-context";
-import { metrics, demoOrders } from "../fixtures";
+import { useAdmin } from "../admin-context";
+import { usePlatform } from "@/features/platform/store";
+import {
+  periodSales,
+  moneyTotals,
+  walletTotals,
+} from "@/features/platform/reporting";
+import { confirmationTotals } from "@/features/platform/guide-progress";
+import { ConfirmedSaleOrders } from "../components/confirmed-sale-orders";
 import { StatCard } from "../components/stat-card";
 import { AnalyticsChart } from "../components/analytics-chart";
 import { PerformancePanel } from "../components/performance-panel";
@@ -24,42 +31,42 @@ import { formatMoney } from "@/lib/format";
 import { ProductCover } from "../components/product-cover";
 import { SaleConfirmationTotals } from "./confirm-sales";
 export function Overview() {
-  const { days, products, notify } = useAdminDemo();
-  const { current, previous } = metrics(days);
+  const { days, products, notify } = useAdmin();
+  const state = usePlatform();
+  const sales = periodSales(state, days);
   const [query, setQuery] = useState("");
-  const change = (a: number, b: number) => ((a - b) / b) * 100;
-  const money = (value: number) =>
-    formatMoney({ amountMinor: value, currency: "USD" });
   return (
     <>
       <SaleConfirmationTotals />
       <div className="ad-kpi-grid">
         <StatCard
           label="TOTAL REFERRAL VISITS"
-          value={current.visits.toLocaleString("en")}
-          change={change(current.visits, previous.visits)}
-          detail="vs. previous period · demo"
+          value="—"
+          detail="No tracking data available"
           icon={ScanLine}
         />
         <StatCard
           label="ETSY OUTBOUND CLICKS"
-          value={current.clicks.toLocaleString("en")}
-          change={change(current.clicks, previous.clicks)}
-          detail="Outbound events, not purchases"
+          value="—"
+          detail="No tracking data available"
           icon={MousePointer2}
         />
         <StatCard
-          label="VERIFIED ETSY SALES"
-          value={current.orders.toLocaleString("en")}
-          change={change(current.orders, previous.orders)}
-          detail={`${money(current.revenueMinor)} attributed revenue · demo`}
+          label="ADMIN CONFIRMED SALES"
+          value={sales
+            .reduce((sum, sale) => sum + sale.quantity, 0)
+            .toLocaleString("en")}
+          detail={
+            sales.length
+              ? `Recorded in the last ${days} days`
+              : "No sales recorded"
+          }
           icon={ShoppingBag}
         />
         <StatCard
           label="GUIDE COMMISSIONS"
-          value={money(current.commissionMinor)}
-          change={change(current.commissionMinor, previous.commissionMinor)}
-          detail="Period earnings · demo, no ledger"
+          value={moneyTotals(confirmationTotals(sales))}
+          detail={`Recorded commissions · last ${days} days`}
           icon={CircleDollarSign}
         />
       </div>
@@ -107,13 +114,15 @@ export function Overview() {
             </Link>
           </Panel>
           <div className="ad-settlement-card">
-            <span className="ad-kicker">COMMISSION SNAPSHOT · DEMO</span>
+            <span className="ad-kicker">COMMISSION SNAPSHOT</span>
             <div>
               <span>
-                Pending <strong>{money(6000)}</strong>
+                Pending{" "}
+                <strong>{moneyTotals(walletTotals(state, "pending"))}</strong>
               </span>
               <span>
-                Available <strong>{money(8800)}</strong>
+                Available{" "}
+                <strong>{moneyTotals(walletTotals(state, "available"))}</strong>
               </span>
             </div>
             <p>
@@ -127,7 +136,7 @@ export function Overview() {
         </div>
         <Panel
           title="Product collection"
-          subtitle={`${products.length} digital products · demo session`}
+          subtitle={`${products.length} recorded products`}
           actions={
             <Link href="/admin/products" className="ad-text-link">
               Manage products <ArrowUpRight size={15} />
@@ -143,7 +152,7 @@ export function Overview() {
               className="ad-button ad-small-button"
               onClick={() => {
                 setQuery("");
-                notify("Collection filters reset. No live data was fetched.");
+                notify("Collection filters reset.");
               }}
             >
               <RefreshCw size={15} /> Reset
@@ -151,6 +160,8 @@ export function Overview() {
           </SearchToolbar>
           <DataTable
             label="Product collection"
+            emptyTitle="No products yet"
+            emptyDescription="Add a product to start building the catalog."
             pageSize={3}
             rows={products.filter((p) =>
               p.title.toLowerCase().includes(query.toLowerCase()),
@@ -188,44 +199,7 @@ export function Overview() {
           />
         </Panel>
       </div>
-      <Panel
-        title="Recent Etsy order reviews"
-        subtitle="Synthetic review states; no actual order verification has taken place"
-        actions={
-          <Link className="ad-text-link" href="/admin/etsy-orders">
-            All orders <ArrowUpRight size={15} />
-          </Link>
-        }
-      >
-        <DataTable
-          label="Recent order reviews"
-          pageSize={3}
-          rows={demoOrders}
-          columns={[
-            {
-              key: "order",
-              label: "Etsy order",
-              render: (r) => <span className="ad-mono">{r.id}</span>,
-            },
-            {
-              key: "code",
-              label: "Applied code",
-              render: (r) => <span className="ad-mono">{r.code}</span>,
-            },
-            {
-              key: "amount",
-              label: "Order total",
-              render: (r) => formatMoney(r.amount),
-            },
-            { key: "date", label: "Order date", render: (r) => r.date },
-            {
-              key: "status",
-              label: "Verification",
-              render: (r) => <StatusBadge status={r.status} />,
-            },
-          ]}
-        />
-      </Panel>
+      <ConfirmedSaleOrders />
     </>
   );
 }

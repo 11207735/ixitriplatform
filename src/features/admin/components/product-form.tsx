@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import type { AdminLanguage, AdminProduct } from "../types";
-import { useAdminDemo } from "../demo-context";
+import { useAdmin } from "../admin-context";
 import { Field, Modal, BackendNotice } from "./primitives";
 import { isCatalogImageSource } from "@/features/products/images";
 import {
@@ -33,7 +33,7 @@ export function ProductForm({
   shopOwner?: string;
   onSave?: (product: AdminProduct) => void;
 }) {
-  const { products, guides, saveProduct, shared } = useAdminDemo();
+  const { products, guides, saveProduct, shared } = useAdmin();
   const [generatedId] = useState(() => (shopOwner ? newProductId() : ""));
   const [additionalImages, setAdditionalImages] = useState<
     (CatalogImage | null)[]
@@ -83,7 +83,7 @@ export function ProductForm({
         "Internal ID must start with IX- and contain 3–30 uppercase letters, digits or hyphens.",
       );
     if (products.some((p) => p.id === id && p.id !== product?.id))
-      nextErrors.push("This product ID already exists in the demo.");
+      nextErrors.push("This product ID already exists in the catalog.");
     if (title.length < 3 || title.length > 120)
       nextErrors.push("Title must be 3–120 characters.");
     if (description.length < 10 || description.length > 2000)
@@ -265,8 +265,8 @@ export function ProductForm({
             ? "Edit product"
             : "Add product"
           : product
-            ? "Edit demo product"
-            : "Add demo product"
+            ? "Edit product"
+            : "Add product"
       }
       onClose={onClose}
       wide
@@ -634,7 +634,7 @@ export function ProductForm({
             Cancel
           </button>
           <button className="ad-button ad-primary" type="submit">
-            {shopOwner || shared ? "Save product" : "Save demo product"}
+            {shopOwner || shared ? "Save product" : "Save product"}
           </button>
         </div>
       </form>

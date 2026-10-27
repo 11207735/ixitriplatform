@@ -11,7 +11,7 @@ export function GuideProfilePreview() {
   if (shared) return null;
   return (
     <label className="ix-guide-selector">
-      Local demo profile
+      Local profile
       <select
         aria-label="Guide profile preview"
         value={state.selectedGuide}

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { initialPlatformState } from "../../src/features/platform/initial-state";
+import { initialPlatformState } from "../fixtures/platform";
 const headers = { Origin: "http://127.0.0.1:3101" };
 test.beforeEach(async ({ request }) => {
   expect(
