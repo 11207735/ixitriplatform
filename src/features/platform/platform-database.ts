@@ -14,31 +14,42 @@ export function platformDatabase(database: SqlDatabase) {
   }
   async function read() {
     // One SQL statement gives a consistent snapshot even during concurrent writes.
-    const { results } =
-      await statement(`SELECT p.revision, p.state, c.part, c.content
+    const { results } = await statement(`SELECT p.revision,
+      CASE WHEN c.part IS NULL OR c.part=1 THEN p.state ELSE NULL END AS state,
+      c.part, c.content
       FROM platform p LEFT JOIN platform_state_chunks c ON c.platform_id=p.id
       WHERE p.id=1 ORDER BY c.part`).all<{
-        revision: number;
-        state: string;
-        part: number | null;
-        content: string | null;
-      }>();
+      revision: number;
+      state: string | null;
+      part: number | null;
+      content: string | null;
+    }>();
     if (!results.length)
       throw new Error(
         "Database is empty. Import a verified snapshot before serving requests.",
       );
-    let raw = results[0].state;
+    const parts = [results[0].state ?? ""];
     for (const [index, row] of results.entries()) {
       if (row.part !== null) {
         if (row.part !== index + 1)
           throw new Error("Database snapshot has missing chunks.");
-        raw += row.content;
+        parts.push(row.content ?? "");
       }
     }
     return {
       revision: Number(results[0].revision),
-      state: JSON.parse(raw) as PlatformState,
+      state: JSON.parse(parts.join("")) as PlatformState,
     };
+  }
+  async function revision() {
+    const row = await first<{ revision: number }>(
+      "SELECT revision FROM platform WHERE id=1",
+    );
+    if (!row)
+      throw new Error(
+        "Database is empty. Import a verified snapshot before serving requests.",
+      );
+    return Number(row.revision);
   }
   async function save(
     state: PlatformState,
@@ -200,6 +211,7 @@ export function platformDatabase(database: SqlDatabase) {
   }
   return {
     read,
+    revision,
     save,
     passwordHash,
     createPassword,

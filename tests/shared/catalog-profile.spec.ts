@@ -396,6 +396,9 @@ test("the reference-style menu opens a profile locked until Admin grants one edi
       .getByRole("button", { name: "Approve profile edit", exact: true })
       .click();
     await expect(page.locator("[data-sync-status=saved]")).toBeVisible();
+    await guide.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
     await expect(guide.getByLabel("Full Name", { exact: true })).toBeEnabled({
       timeout: 10000,
     });

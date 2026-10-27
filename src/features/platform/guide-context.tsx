@@ -27,10 +27,15 @@ export function SharedGuideProvider({
   useEffect(() => {
     let cancelled = false,
       loading = false;
+    let refreshRequested = false;
     let revision = initial.revision;
     const controller = new AbortController();
     async function refresh() {
-      if (loading || document.hidden) return;
+      if (document.hidden || cancelled) return;
+      if (loading) {
+        refreshRequested = true;
+        return;
+      }
       loading = true;
       try {
         const response = await fetch("/api/guide/workspace", {
@@ -62,12 +67,16 @@ export function SharedGuideProvider({
           );
       } finally {
         loading = false;
+        if (refreshRequested && !cancelled) {
+          refreshRequested = false;
+          void refresh();
+        }
       }
     }
     const resume = () => {
       void refresh();
     };
-    const timer = setInterval(resume, 2000);
+    const timer = setInterval(resume, 10 * 60 * 60 * 1000);
     window.addEventListener("focus", resume);
     window.addEventListener("ixitri-guide-refresh", resume);
     window.addEventListener("online", resume);

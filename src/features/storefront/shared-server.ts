@@ -1,5 +1,5 @@
 import "server-only";
-import { readSharedPlatform } from "@/features/platform/server-database";
+import { readSharedPlatformView } from "@/features/platform/server-database";
 import {
   displayPrice,
   getGuideStoreProducts,
@@ -28,16 +28,24 @@ const publicImage = (image: CatalogImage): CatalogImage => ({
     : undefined,
 });
 
-export async function getSharedStorefront(
-  input: string,
-): Promise<SharedStorefrontSnapshot | null> {
+export async function getSharedStorefrontWorkspace(input: string) {
   const code = normalizeSharedGuideCode(input);
-  const { revision, state } = await readSharedPlatform();
+  const { revision, state } = await readSharedPlatformView();
   const guide = state.guides.find((item) => item.code === code);
   if (!guide) return null;
+  return { revision, state, guide };
+}
+
+export function sharedStorefrontSnapshot(
+  workspace: NonNullable<
+    Awaited<ReturnType<typeof getSharedStorefrontWorkspace>>
+  >,
+): SharedStorefrontSnapshot {
+  const { revision, state, guide } = workspace;
   const design = getSharedShopSettings(state)?.design;
   const products =
     guide.status === "approved" ? getGuideStoreProducts(state, guide.id) : [];
+  const productIds = new Set(products.map((product) => product.id));
   return {
     revision,
     guide: {
@@ -109,9 +117,7 @@ export async function getSharedStorefront(
         title: collection.title,
         description: collection.description,
         image: collection.image,
-        productIds: collection.productIds.filter((id) =>
-          products.some((product) => product.id === id),
-        ),
+        productIds: collection.productIds.filter((id) => productIds.has(id)),
       }))
       .filter((collection) => collection.productIds.length > 0),
     settings: {
@@ -119,4 +125,9 @@ export async function getSharedStorefront(
       supportEmail: state.settings.supportEmail,
     },
   };
+}
+
+export async function getSharedStorefront(input: string) {
+  const workspace = await getSharedStorefrontWorkspace(input);
+  return workspace ? sharedStorefrontSnapshot(workspace) : null;
 }

@@ -145,6 +145,30 @@ for (const engine of ["sqlite", "d1"] as const) {
       expect((await store.read()).state).toEqual(current.state);
     });
 
+    test("chunked reads return the snapshot head once and reject missing chunks", async () => {
+      const current = await store.read();
+      current.state.settings.description = "مراكش 🧭 ".repeat(10000);
+      await store.save(current.state, current.revision);
+      const queries: string[] = [];
+      const observed = platformDatabase({
+        ...database,
+        prepare(sql) {
+          queries.push(sql);
+          return database.prepare(sql);
+        },
+      });
+      expect((await observed.read()).state).toEqual(current.state);
+      const rows = await database
+        .prepare(queries[0])
+        .all<{ state: string | null; content: string | null }>();
+      expect(rows.results.length).toBeGreaterThan(2);
+      expect(rows.results.filter((row) => row.state !== null)).toHaveLength(1);
+      await database
+        .prepare("DELETE FROM platform_state_chunks WHERE part=1")
+        .run();
+      await expect(observed.read()).rejects.toThrow("missing chunks");
+    });
+
     test("concurrent applications save exactly one complete profile and credential", async () => {
       const current = await store.read();
       const apply = (id: string): PlatformState => ({

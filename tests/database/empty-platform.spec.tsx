@@ -284,3 +284,46 @@ test("production source cannot import test fixtures or ship synthetic order IDs"
   }
   inspect("src");
 });
+
+test("admin refresh coalesces overlapping requests and accepts bodyless 304 responses", async () => {
+  const originalWindow = globalThis.window;
+  const originalFetch = globalThis.fetch;
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { addEventListener() {}, removeEventListener() {} },
+  });
+  let resolveInitial!: (response: Response) => void;
+  const requests: RequestInit[] = [];
+  globalThis.fetch = async (_input, options) => {
+    requests.push(options ?? {});
+    if (requests.length === 1)
+      return new Promise<Response>((resolve) => {
+        resolveInitial = resolve;
+      });
+    return new Response(null, { status: 304 });
+  };
+  const { connectSharedAdmin, refreshSharedAdmin } =
+    require("../../src/features/platform/store.ts") as typeof import("../../src/features/platform/store");
+  const disconnect = connectSharedAdmin();
+  try {
+    await Promise.all([refreshSharedAdmin(), refreshSharedAdmin()]);
+    expect(requests).toHaveLength(1);
+    resolveInitial(
+      Response.json({ revision: 42, state: initialPlatformState }),
+    );
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    await refreshSharedAdmin();
+    expect(new Headers(requests[1].headers).get("If-None-Match")).toBe(
+      '"admin-42"',
+    );
+    await refreshSharedAdmin();
+    expect(requests).toHaveLength(3);
+  } finally {
+    disconnect();
+    globalThis.fetch = originalFetch;
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: originalWindow,
+    });
+  }
+});

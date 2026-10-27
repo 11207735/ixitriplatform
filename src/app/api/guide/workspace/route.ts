@@ -1,4 +1,7 @@
-import { getPrivateGuideSnapshot } from "@/features/guides/shared-server";
+import {
+  getPrivateGuideWorkspace,
+  privateGuideSnapshot,
+} from "@/features/guides/shared-server";
 import { sharedStorageEnabled } from "@/features/platform/server-database";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,8 +12,8 @@ export async function GET(request: Request) {
       { error: "Shared guide dashboard unavailable." },
       { status: 503, headers },
     );
-  const snapshot = await getPrivateGuideSnapshot();
-  if (!snapshot)
+  const workspace = await getPrivateGuideWorkspace();
+  if (!workspace)
     return Response.json(
       {
         error:
@@ -18,8 +21,10 @@ export async function GET(request: Request) {
       },
       { status: 401, headers },
     );
-  const etag = `"guide-${snapshot.state.selectedGuide}-${snapshot.revision}"`;
+  const etag = `"guide-${workspace.guide.id}-${workspace.revision}"`;
   return request.headers.get("if-none-match") === etag
     ? new Response(null, { status: 304, headers: { ...headers, ETag: etag } })
-    : Response.json(snapshot, { headers: { ...headers, ETag: etag } });
+    : Response.json(privateGuideSnapshot(workspace), {
+        headers: { ...headers, ETag: etag },
+      });
 }

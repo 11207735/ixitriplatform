@@ -139,6 +139,9 @@ test("promo-code confirmation updates only its guide across devices, with $5 per
       .getByRole("button", { name: "Confirm sell", exact: true })
       .click();
     await confirmationTotals(page, "3", "$15.00");
+    await abde.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
     await expect(
       abde.getByRole("region", { name: "Sale confirmations" }),
     ).toContainText("Confirmation sells", { timeout: 10000 });
@@ -379,6 +382,10 @@ test("Admin message links appear in the recipient inbox and every transfer updat
     await page
       .getByRole("button", { name: "Send message", exact: true })
       .click();
+    await expect(page.locator("[data-sync-status=saved]")).toBeVisible();
+    await inbox.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
     const message = inbox
       .locator(".gd-inbox-card")
       .filter({ hasText: "Read the new partner guide" });
@@ -592,6 +599,9 @@ test("Admin edits and deletes sale history while Overview keeps only aggregate c
     await expect(dialog).toHaveCount(0);
     await expect(row).toContainText("4 × $7.50 = $30.00");
     await confirmationTotals(page, "4", "$30.00");
+    await guide.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
     await expect(
       guide.locator(".gd-inbox-card").filter({ hasText: "EDIT-CORRECTED" }),
     ).toContainText("4 sales confirmed by Admin", { timeout: 10000 });
@@ -648,6 +658,9 @@ test("Admin edits and deletes sale history while Overview keeps only aggregate c
     await expect(deletion).toHaveCount(0);
     await expect(row).toHaveCount(0);
     await confirmationTotals(page, "0", "$0.00");
+    await guide.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
     await expect(
       guide.locator(".gd-inbox-card").filter({ hasText: "EDIT-CORRECTED" }),
     ).toHaveCount(0, { timeout: 10000 });
@@ -770,6 +783,9 @@ test("shared product confirmations and concurrent transfers update only the guid
       },
     });
     expect(replay.status()).toBe(200);
+    await guide.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
     await expect(guide.getByTestId("guide-unpaid")).toHaveText("$3.00", {
       timeout: 10000,
     });

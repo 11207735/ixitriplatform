@@ -94,6 +94,7 @@ let dirty = false;
 let saving = false;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let polling: ReturnType<typeof setInterval> | undefined;
+let refreshingAdmin = false;
 type SyncState = {
   status: "local" | "loading" | "saving" | "saved" | "error";
   error?: string;
@@ -119,9 +120,20 @@ export function useAdminSyncStatus() {
   );
 }
 export async function refreshSharedAdmin() {
-  if (dirty || saving || syncState.status === "error") return;
+  if (dirty || saving || refreshingAdmin || syncState.status === "error")
+    return;
+  refreshingAdmin = true;
   try {
-    const response = await fetch("/api/admin/platform", { cache: "no-store" });
+    const response = await fetch("/api/admin/platform", {
+      cache: "no-store",
+      headers: remoteState
+        ? { "If-None-Match": `"admin-${remoteRevision}"` }
+        : {},
+    });
+    if (response.status === 304) {
+      if (remoteUsers && !dirty && !saving) syncStatus({ status: "saved" });
+      return;
+    }
     if (!response.ok)
       throw new Error(
         "Admin connection expired or unavailable. Sign in again or retry.",
@@ -142,6 +154,8 @@ export async function refreshSharedAdmin() {
           ? error.message
           : "Could not load shared settings.",
     });
+  } finally {
+    refreshingAdmin = false;
   }
 }
 export async function flushSharedAdmin() {
@@ -204,9 +218,18 @@ export function connectSharedAdmin() {
     syncStatus({ status: "loading" });
     void refreshSharedAdmin();
     polling = setInterval(() => {
-      void refreshSharedAdmin();
+      if (typeof document === "undefined" || !document.hidden)
+        void refreshSharedAdmin();
     }, 2000);
   }
+  const resume = () => {
+    if (typeof document === "undefined" || !document.hidden)
+      void refreshSharedAdmin();
+  };
+  window.addEventListener("focus", resume);
+  window.addEventListener("online", resume);
+  if (typeof document !== "undefined")
+    document.addEventListener("visibilitychange", resume);
   const protectUnsaved = (event: BeforeUnloadEvent) => {
     if (dirty || saving) event.preventDefault();
   };
@@ -214,6 +237,10 @@ export function connectSharedAdmin() {
   return () => {
     remoteUsers--;
     window.removeEventListener("beforeunload", protectUnsaved);
+    window.removeEventListener("focus", resume);
+    window.removeEventListener("online", resume);
+    if (typeof document !== "undefined")
+      document.removeEventListener("visibilitychange", resume);
     if (!remoteUsers) {
       clearInterval(polling);
       // Finish writes already requested before leaving the editor.

@@ -1,5 +1,8 @@
 import { sharedStorageEnabled } from "@/features/platform/server-database";
-import { getSharedStorefront } from "@/features/storefront/shared-server";
+import {
+  getSharedStorefrontWorkspace,
+  sharedStorefrontSnapshot,
+} from "@/features/storefront/shared-server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(
@@ -12,17 +15,21 @@ export async function GET(
       { error: "Shared shops are not configured." },
       { status: 503, headers },
     );
-  const snapshot = await getSharedStorefront((await params).referralCode);
-  if (!snapshot)
+  const workspace = await getSharedStorefrontWorkspace(
+    (await params).referralCode,
+  );
+  if (!workspace)
     return Response.json(
       { error: "Guide shop not found." },
       { status: 404, headers },
     );
-  const etag = `"shop-${snapshot.revision}"`;
+  const etag = `"shop-${workspace.revision}"`;
   if (request.headers.get("if-none-match") === etag)
     return new Response(null, {
       status: 304,
       headers: { ...headers, ETag: etag },
     });
-  return Response.json(snapshot, { headers: { ...headers, ETag: etag } });
+  return Response.json(sharedStorefrontSnapshot(workspace), {
+    headers: { ...headers, ETag: etag },
+  });
 }

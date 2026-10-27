@@ -114,6 +114,9 @@ test("existing guides set a password once, sign in anytime, and must reauthentic
     { ...session, value: token(expired), expires: Date.now() / 1000 + 3600 },
   ]);
   expect((await page.request.get("/api/guide/workspace")).status()).toBe(401);
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("ixitri-guide-refresh")),
+  );
   await expect(page).toHaveURL(/\/guide\/login\?reason=session/, {
     timeout: 10000,
   });

@@ -334,6 +334,9 @@ test("message pins, Admin-only deletion and 30-day expiry preserve financial rec
       .getByRole("button", { name: "Pin message", exact: true })
       .click();
     await expect(page.locator("[data-sync-status=saved]")).toBeVisible();
+    await other.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
     await expect(other.locator(".gd-inbox-card").first()).toContainText(
       "Recent support tip",
       { timeout: 10000 },
@@ -342,6 +345,9 @@ test("message pins, Admin-only deletion and 30-day expiry preserve financial rec
       .getByRole("button", { name: "Unpin message", exact: true })
       .click();
     await expect(page.locator("[data-sync-status=saved]")).toBeVisible();
+    await other.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
     await expect(other.locator(".gd-inbox-card").first()).toContainText(
       "Pinned support tip",
       { timeout: 10000 },
@@ -366,6 +372,12 @@ test("message pins, Admin-only deletion and 30-day expiry preserve financial rec
       })
       .click();
     await expect(page.locator("[data-sync-status=saved]")).toBeVisible();
+    await guide.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
+    await other.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
     await expect(
       guide.locator(".gd-inbox-card").filter({ hasText: "Pinned support tip" }),
     ).toHaveCount(0);
@@ -407,6 +419,9 @@ test("message pins, Admin-only deletion and 30-day expiry preserve financial rec
         await request.put("/api/admin/platform", { headers, data: snapshot })
       ).status(),
     ).toBe(200);
+    await other.evaluate(() =>
+      window.dispatchEvent(new Event("ixitri-guide-refresh")),
+    );
     await expect(other.locator(".gd-inbox-card")).toHaveCount(0, {
       timeout: 10000,
     });

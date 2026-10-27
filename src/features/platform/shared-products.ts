@@ -1,6 +1,7 @@
 import type { PlatformState } from "./store";
 import type { CatalogProduct } from "@/features/products/catalog";
 import { normalizeSharedGuideShop } from "./shared-guide-shop";
+import { jsonEqual } from "./json-equal";
 
 /** Keep legacy shop product URLs while sourcing their content from the shared catalog. */
 export function normalizeSharedProducts(state: PlatformState): PlatformState {
@@ -25,8 +26,7 @@ export function normalizeSharedProducts(state: PlatformState): PlatformState {
           (!!item.etsyListingId &&
             item.etsyListingId === product.etsyListingId) ||
           (item.image.src === product.image.src &&
-            JSON.stringify(item.image.crop) ===
-              JSON.stringify(product.image.crop)),
+            jsonEqual(item.image.crop, product.image.crop)),
       );
       if (matches.length === 1) source = matches[0];
     }
@@ -41,7 +41,7 @@ export function normalizeSharedProducts(state: PlatformState): PlatformState {
       shopOwner: product.shopOwner,
       sourceProductId: source.id,
     };
-    if (JSON.stringify(linked) === JSON.stringify(product)) return product;
+    if (jsonEqual(linked, product)) return product;
     changed = true;
     return linked;
   });

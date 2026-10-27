@@ -1,19 +1,26 @@
 import "server-only";
 import { currentGuideId } from "./server-access";
 import { isAdminAuthenticated } from "@/features/platform/admin-auth";
-import { readSharedPlatform } from "@/features/platform/server-database";
+import { readSharedPlatformView } from "@/features/platform/server-database";
 import { getShopProducts } from "@/features/platform/shop-catalog";
 import type { PlatformState } from "@/features/platform/store";
 
-export async function getPrivateGuideSnapshot() {
-  const { state, revision } = await readSharedPlatform();
+export async function getPrivateGuideWorkspace() {
   const sessionGuide = await currentGuideId();
   const admin = !sessionGuide && (await isAdminAuthenticated());
+  if (!sessionGuide && !admin) return null;
+  const { state, revision } = await readSharedPlatformView();
   const id = sessionGuide ?? (admin ? state.selectedGuide : null);
   const guide = state.guides.find(
     (item) => item.id === id && item.status === "approved",
   );
-  if (!guide) return null;
+  return guide ? { state, revision, guide } : null;
+}
+
+export function privateGuideSnapshot(
+  workspace: NonNullable<Awaited<ReturnType<typeof getPrivateGuideWorkspace>>>,
+) {
+  const { state, revision, guide } = workspace;
   const profile = {
     ...guide,
     verificationCode: undefined,
@@ -53,4 +60,9 @@ export async function getPrivateGuideSnapshot() {
     preferences: undefined,
   };
   return { revision, state: snapshot };
+}
+
+export async function getPrivateGuideSnapshot() {
+  const workspace = await getPrivateGuideWorkspace();
+  return workspace ? privateGuideSnapshot(workspace) : null;
 }

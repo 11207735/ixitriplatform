@@ -1,12 +1,15 @@
 import "server-only";
 import { initialPlatformState } from "./initial-state";
-import { readSharedPlatform, sharedStorageEnabled } from "./server-database";
+import {
+  readSharedPlatformView,
+  sharedStorageEnabled,
+} from "./server-database";
 import { getShopProducts } from "./shop-catalog";
 import type { PlatformState } from "./store";
 /** Public catalog/settings only; never serialize accounts, balances or messages. */
 export async function readPublicPlatform(): Promise<PlatformState> {
   if (!sharedStorageEnabled()) return initialPlatformState;
-  const { state } = await readSharedPlatform();
+  const { state } = await readSharedPlatformView();
   const products = getShopProducts(state, "platform").filter(
     (product) => product.status === "active" && product.publicCollection,
   );

@@ -4,6 +4,7 @@ import {
 } from "@/features/platform/admin-auth";
 import {
   readSharedPlatform,
+  readSharedPlatformView,
   saveSharedPlatform,
   sharedStorageEnabled,
 } from "@/features/platform/server-database";
@@ -12,13 +13,18 @@ import { validPlatformState } from "@/features/platform/validate-state";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
-export async function GET() {
+export async function GET(request: Request) {
   if (!sharedStorageEnabled() || !(await isAdminAuthenticated()))
     return Response.json(
       { error: "Sign in to Admin." },
       { status: 401, headers },
     );
-  return Response.json(await readSharedPlatform(), { headers });
+  const snapshot = await readSharedPlatformView();
+  const etag = `"admin-${snapshot.revision}"`;
+  const conditionalHeaders = { ...headers, ETag: etag };
+  if (request.headers.get("if-none-match") === etag)
+    return new Response(null, { status: 304, headers: conditionalHeaders });
+  return Response.json(snapshot, { headers: conditionalHeaders });
 }
 export async function PUT(request: Request) {
   if (!sameOrigin(request))

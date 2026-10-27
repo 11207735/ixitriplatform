@@ -1,6 +1,9 @@
 import "server-only";
-import { normalizeSharedProducts } from "./shared-products";
-import { expireMessageHistory } from "./message-retention";
+import {
+  cleanSharedPlatform as clean,
+  createPlatformReadCache,
+  readCleanPlatform,
+} from "./shared-platform-reader";
 import { emptyPlatformState } from "./empty-state";
 import type { PlatformState } from "./store";
 import type { SqlDatabase } from "./database-driver";
@@ -45,21 +48,17 @@ async function db() {
   );
   return localDatabase;
 }
-const clean = (state: PlatformState) =>
-  normalizeSharedProducts(expireMessageHistory(state));
 export async function readSharedPlatform(): Promise<{
   revision: number;
   state: PlatformState;
 }> {
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const database = await db();
-    const current = await database.read();
-    const state = clean(current.state);
-    if (state === current.state) return current;
-    const revision = await database.save(state, current.revision);
-    if (revision) return { revision, state };
-  }
-  throw new Error("The workspace is busy. Please retry.");
+  return readCleanPlatform(await db());
+}
+// This module serves exactly one configured DB. Keep mutable write paths above
+// separate from these recursively frozen, revision-validated read-only views.
+const readView = createPlatformReadCache();
+export async function readSharedPlatformView() {
+  return readView(await db());
 }
 export async function saveSharedPlatform(
   state: PlatformState,

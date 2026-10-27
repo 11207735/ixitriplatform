@@ -68,9 +68,12 @@ export function GuideStorefront({
   const active = requestedId
     ? products.find((product) => product.id === requestedId)
     : selectMainProduct(products, design);
+  const serverProductsById = new Map(
+    serverProducts.map((product) => [product.id, product]),
+  );
   function adapt(product: AdminProduct | StorefrontProduct): ShopProduct {
     const local = "status" in product;
-    const serverProduct = serverProducts.find((item) => item.id === product.id);
+    const serverProduct = serverProductsById.get(product.id);
     const translation =
       product.translations?.[locale.toUpperCase() as "EN" | "FR" | "ES"];
     const verifiedRating = local ? product.ratingVerified === true : true;
