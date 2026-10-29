@@ -111,10 +111,13 @@ for (const engine of ["sqlite", "d1"] as const) {
       expect(await store.traffic(id)).toEqual({ visits: 0, clicks: 0 });
       const queries: string[] = [];
       const observed = platformDatabase({
-        ...database,
         prepare(sql) {
           queries.push(sql);
           return database.prepare(sql);
+        },
+        // D1 proxy methods are not copied by object spread. Keep the real atomic batch.
+        batch(statements) {
+          return database.batch(statements);
         },
       });
       expect(
