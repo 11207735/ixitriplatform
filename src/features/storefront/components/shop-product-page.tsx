@@ -16,6 +16,8 @@ import {
   Star,
 } from "lucide-react";
 import type { ShopProduct } from "./ixitri-mobile-shop";
+import { shopCopy } from "../shop-copy";
+import { parseStoreLocale } from "../rules";
 import { Artwork } from "@/features/products/artwork";
 
 export function ShopProductPage({
@@ -35,29 +37,30 @@ export function ShopProductPage({
   backgroundImage?: string;
   brandName?: string;
 }) {
+  const locale = parseStoreLocale(language);
+  const ui = shopCopy[locale];
   const [saved, setSaved] = useState(false);
   const [shared, setShared] = useState(false);
-  const [status, setStatus] = useState("");
+  const [feedback, setFeedback] = useState({ locale, message: "" });
+  const status = feedback.locale === locale ? feedback.message : "";
+  const setStatus = (message: string) => setFeedback({ locale, message });
   const title = useRef<HTMLHeadingElement>(null);
   const saveKey = `ixitri-saved-${guideId}-${product.id}`;
   const isCanva =
     product.productType !== "physical" && /canva/i.test(product.subtitle);
   const features = isCanva
     ? [
-        { icon: Download, label: "Instant Download" },
-        { icon: PencilLine, label: "Editable in Canva" },
-        { icon: Printer, label: "Print at Home" },
+        { icon: Download, label: ui.instant },
+        { icon: PencilLine, label: ui.canva },
+        { icon: Printer, label: ui.print },
       ]
     : [
         {
           icon: Download,
-          label:
-            product.productType === "physical"
-              ? "Physical Item"
-              : "Digital Download",
+          label: product.productType === "physical" ? ui.physical : ui.digital,
         },
-        { icon: Info, label: "Details on Etsy" },
-        { icon: ShoppingBag, label: "Buy on Etsy" },
+        { icon: Info, label: ui.detailsEtsy },
+        { icon: ShoppingBag, label: ui.buyEtsy },
       ];
 
   useEffect(() => {
@@ -76,13 +79,9 @@ export function ShopProductPage({
     try {
       localStorage.setItem(saveKey, String(!saved));
       setSaved(!saved);
-      setStatus(
-        saved
-          ? "Product removed from saved items."
-          : "Product saved on this device.",
-      );
+      setStatus(saved ? ui.productRemoved : ui.productSaved);
     } catch {
-      setStatus("Saving is unavailable on this device.");
+      setStatus(ui.savingUnavailable);
     }
   }
 
@@ -93,15 +92,15 @@ export function ShopProductPage({
           title: product.title,
           url: window.location.href,
         });
-        setStatus("Product shared.");
+        setStatus(ui.productShared);
       } else {
         await navigator.clipboard.writeText(window.location.href);
         setShared(true);
-        setStatus("Product link copied.");
+        setStatus(ui.linkCopied);
       }
     } catch (error) {
       if (!(error instanceof Error && error.name === "AbortError"))
-        setStatus(`Share this product: ${window.location.href}`);
+        setStatus(`${ui.shareProduct}: ${window.location.href}`);
     }
   }
 
@@ -123,20 +122,20 @@ export function ShopProductPage({
           <button
             className="ix-product-icon"
             type="button"
-            aria-label="Back to guide shop"
+            aria-label={ui.back}
             onClick={onBack}
           >
             <ArrowLeft />
           </button>
           <div className="ix-product-brand" aria-label={brandName}>
             <span>{brandName}</span>
-            <small>THE IMMORTAL STAR</small>
+            <small>{ui.brandTagline}</small>
           </div>
           <div className="ix-product-tools">
             <button
               className="ix-product-icon"
               type="button"
-              aria-label={saved ? "Remove saved product" : "Save product"}
+              aria-label={saved ? ui.unsaveProduct : ui.saveProduct}
               aria-pressed={saved}
               onClick={toggleSaved}
             >
@@ -145,7 +144,7 @@ export function ShopProductPage({
             <button
               className="ix-product-icon"
               type="button"
-              aria-label={shared ? "Product link copied" : "Share product"}
+              aria-label={shared ? ui.linkCopied : ui.shareProduct}
               onClick={share}
             >
               {shared ? <Check /> : <Share2 />}
@@ -191,9 +190,7 @@ export function ShopProductPage({
         </figure>
         <section className="ix-product-copy" aria-labelledby="ix-product-title">
           <span className="ix-product-kind">
-            {product.productType === "physical"
-              ? "Physical Item"
-              : "Digital Download"}
+            {product.productType === "physical" ? ui.physical : ui.digital}
           </span>
           <h1 id="ix-product-title" ref={title} tabIndex={-1}>
             {product.title}
@@ -202,7 +199,7 @@ export function ShopProductPage({
           {product.rating !== undefined && (
             <div
               className="ix-product-reviews"
-              aria-label={`${product.rating} out of 5${product.reviewCount ? `, ${product.reviewCount} reviews` : ""}`}
+              aria-label={`${new Intl.NumberFormat(locale).format(product.rating)} ${ui.outOf} 5${product.reviewCount ? `, ${product.reviewCount} ${ui.reviews}` : ""}`}
             >
               <span aria-hidden="true">
                 {Array.from({ length: 5 }, (_, index) => (
@@ -210,13 +207,15 @@ export function ShopProductPage({
                 ))}
               </span>
               <span>
-                {product.rating}
-                {product.reviewCount ? ` (${product.reviewCount} reviews)` : ""}
+                {new Intl.NumberFormat(locale).format(product.rating)}
+                {product.reviewCount
+                  ? ` (${product.reviewCount} ${ui.reviews})`
+                  : ""}
               </span>
             </div>
           )}
         </section>
-        <div className="ix-product-features" aria-label="Product features">
+        <div className="ix-product-features" aria-label={ui.features}>
           {features.map(({ icon: Icon, label }) => (
             <div key={label}>
               <Icon strokeWidth={1.2} />
@@ -235,7 +234,7 @@ export function ShopProductPage({
               <span className="ix-product-etsy-mark" aria-hidden="true">
                 E
               </span>
-              <span>Buy on Etsy</span>
+              <span>{ui.buyEtsy}</span>
               <ArrowRight aria-hidden="true" />
             </a>
           ) : (
@@ -251,19 +250,19 @@ export function ShopProductPage({
               <span className="ix-product-etsy-mark" aria-hidden="true">
                 E
               </span>
-              <span>Buy on Etsy</span>
+              <span>{ui.buyEtsy}</span>
               <ArrowRight aria-hidden="true" />
             </button>
           )}
           {!product.etsyHref && !onCheckout && (
             <p id="ix-product-unavailable" className="ix-product-unavailable">
-              This product’s Etsy listing is not available yet.
+              {ui.etsyUnavailable}
             </p>
           )}
         </div>
         <p className="ix-product-trust">
           <ShieldCheck strokeWidth={1.3} />
-          Secure &amp; trusted purchase via Etsy
+          {ui.trust}
         </p>
         <span className="sr-only" role="status">
           {status}

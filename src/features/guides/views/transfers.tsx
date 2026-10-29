@@ -70,7 +70,7 @@ export function GuideTransfers() {
         <span className="gd-fine-print">All statuses</span>
       </div>
       <TransferList transfers={transfers} />
-      <Link href="/guide/profile" className="gd-text-link">
+      <Link prefetch={false} href="/guide/profile" className="gd-text-link">
         Payment preferences <ArrowUpRight size={16} />
       </Link>
     </section>

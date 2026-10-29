@@ -15,7 +15,6 @@ import {
   UserRound,
   MessageCircle,
 } from "lucide-react";
-import { whatsappBusinessUrl } from "@/config/ixitri-shop";
 import { usePlatform } from "@/features/platform/store";
 import { getSharedShopSettings } from "@/features/platform/shop-catalog";
 import { guideNavigation } from "../navigation";
@@ -132,6 +131,7 @@ export function GuideNavigationDrawer({
           </p>
           <div className="gd-menu-profile-actions">
             <Link
+              prefetch={false}
               className="gd-edit-profile"
               aria-current={pathname === "/guide/profile" ? "page" : undefined}
               href="/guide/profile"
@@ -139,19 +139,20 @@ export function GuideNavigationDrawer({
             >
               <Pencil size={16} strokeWidth={1.7} /> Edit Profile
             </Link>
-            <a
+            <Link
+              prefetch={false}
               className="gd-edit-profile"
-              href={`${whatsappBusinessUrl}?text=${encodeURIComponent(`Hi IXITRI Support, I am ${guide.name.replace(/\s*· Demo$/, "")}. I need help with my guide account (${guide.id}).`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/guide/messages"
+              onClick={close}
             >
               <MessageCircle size={16} strokeWidth={1.7} /> Contact Support
-            </a>
+            </Link>
           </div>
         </section>
         <nav className="gd-menu" aria-label="Guide navigation">
           {guideNavigation.map((item, index) => (
             <Link
+              prefetch={false}
               key={item.href}
               href={item.href}
               aria-label={item.label}
@@ -173,6 +174,7 @@ export function GuideNavigationDrawer({
           ))}
           {storePath ? (
             <Link
+              prefetch={false}
               href={storePath}
               onClick={close}
               aria-label="Open my store"
@@ -201,6 +203,7 @@ export function GuideNavigationDrawer({
             </span>
           )}
           <Link
+            prefetch={false}
             href="/guide/login"
             onClick={async (event) => {
               if (!shared) {

@@ -12,6 +12,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { AdminProduct } from "@/features/admin/types";
 import type { StoreLocale, StorefrontGuide, StorefrontProduct } from "../types";
 import { storefrontMessages } from "../messages";
+import { localizedBio, localizedSubtitle } from "../localized-content";
 import { parseStoreLocale } from "../rules";
 import { selectMainProduct } from "../shop-presentation";
 import { formatMoney } from "@/lib/format";
@@ -63,7 +64,6 @@ export function GuideStorefront({
     params.get("lang") ?? undefined,
     source?.language ?? guide.preferredLanguage,
   );
-  const m = storefrontMessages[locale];
   const requestedId = params.get("previewProduct") ?? params.get("product");
   const active = requestedId
     ? products.find((product) => product.id === requestedId)
@@ -81,11 +81,16 @@ export function GuideStorefront({
       id: product.id,
       localOnly: !sharedSnapshot && (product.localOnly || !serverProduct),
       productType: product.productType,
-      title: translation?.title ?? product.title,
+      title: translation?.title?.trim() || product.title,
       image: product.image.src,
       imageCrop: product.image.crop,
-      description: translation?.description ?? product.description,
-      subtitle: product.subtitle ?? m[product.productType],
+      description: translation?.description?.trim() || product.description,
+      subtitle: localizedSubtitle(
+        locale,
+        product.subtitle,
+        product.productType,
+        translation?.subtitle,
+      ),
       rating: verifiedRating ? product.rating : undefined,
       reviewCount: verifiedRating ? product.reviewCount : undefined,
       price: formatMoney(
@@ -123,26 +128,39 @@ export function GuideStorefront({
     );
   return (
     <IXITRIMobileShop
+      key={guide.referralCode}
+      engagementEnabled={!!sharedSnapshot && !sharedShopPreview}
       profile={{
         id: guide.referralCode,
         name,
-        subtitle:
-          design?.profileSubtitle ??
-          guide.bio ??
-          "Digital Product Creator, Scrapbook Lover And Travel & Design",
+        subtitle: localizedBio(
+          locale,
+          source?.bios ?? guide.bios,
+          design?.profileSubtitles,
+          design?.profileSubtitle ?? guide.bio,
+        ),
         likes: guide.likeCount,
-        views: undefined,
+        views: guide.viewCount,
         verified: (source?.status ?? guide.status) === "approved",
         avatar: avatar ? { src: avatar } : undefined,
       }}
       featuredProduct={active ? adapt(active) : null}
       catalog={products.map(adapt)}
-      collections={
+      collections={(
         sharedSnapshot?.collections ??
         state.collections.filter(
           (collection) => collection.active && collection.owner === "platform",
         )
-      }
+      ).map((collection) => {
+        const translation =
+          collection.translations?.[locale.toUpperCase() as "EN" | "FR" | "ES"];
+        return {
+          ...collection,
+          title: translation?.title?.trim() || collection.title,
+          description:
+            translation?.description?.trim() || collection.description,
+        };
+      })}
       backgroundImage={design?.backgroundImage}
       brandName={
         design?.brandName ||
@@ -170,11 +188,7 @@ export function UnavailableStorefront({
 }) {
   const m = storefrontMessages[locale];
   return (
-    <div
-      className="storefront-app"
-      lang={locale}
-      dir={locale === "ar" ? "rtl" : "ltr"}
-    >
+    <div className="storefront-app" lang={locale} dir={"ltr"}>
       <header className="sf-header sf-container">
         <StorefrontBrand />
       </header>

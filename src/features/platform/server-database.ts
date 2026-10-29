@@ -112,3 +112,28 @@ export async function guideLoginAllowed(key: string, limit = 10) {
 export async function clearGuideLoginAttempts(key: string) {
   return (await db()).clearAttempts(key);
 }
+export async function readGuideTraffic(guideId: string) {
+  return (await db()).traffic(guideId);
+}
+export async function readTrafficTotals() {
+  return (await db()).trafficTotals();
+}
+export async function readGuideLikes(guideId: string, visitorId: string) {
+  return (await db()).likes(guideId, visitorId);
+}
+export async function setGuideLike(
+  guideId: string,
+  visitorId: string,
+  liked: boolean,
+  revision: number,
+) {
+  return (await db()).setLike(guideId, visitorId, liked, revision);
+}
+export async function recordGuideTraffic(
+  guideId: string,
+  kind: "visit" | "click",
+  eventId: string,
+  revision: number,
+) {
+  return (await db()).recordTraffic(guideId, kind, eventId, revision);
+}

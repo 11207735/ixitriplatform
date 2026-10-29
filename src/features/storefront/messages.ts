@@ -28,7 +28,6 @@ const en = {
   english: "English Products",
   french: "Produits en Français",
   spanish: "Productos en Español",
-  arabic: "المنتجات بالعربية",
   digital: "Digital Download",
   physical: "Physical Item",
   both: "All products",
@@ -95,6 +94,9 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
   en,
   fr: {
     ...en,
+    english: "Produits en anglais",
+    french: "Produits en français",
+    spanish: "Produits en espagnol",
     tagline: "Un peu de Maroc, à emporter.",
     collection: "La collection",
     how: "Comment acheter sur Etsy",
@@ -179,6 +181,9 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
   },
   es: {
     ...en,
+    english: "Productos en inglés",
+    french: "Productos en francés",
+    spanish: "Productos en español",
     tagline: "Un poco de Marruecos, para llevar.",
     collection: "La colección",
     how: "Cómo comprar en Etsy",
@@ -261,129 +266,71 @@ export const storefrontMessages: Record<StoreLocale, Messages> = {
       "No hay destino de compra aprobado para este producto. El seguimiento de clics salientes no está configurado.",
     outBack: "Volver a la tienda de tu guía",
   },
-  ar: {
-    ...en,
-    tagline: "قطعة من المغرب، ترافقك إلى البيت.",
-    collection: "المجموعة",
-    how: "الشراء على Etsy",
-    storefront: "متجر IXITRI",
-    preview:
-      "لا تُسجّل الزيارات أو النقرات. تتطلب روابط Etsy والقسائم تحققاً منفصلاً.",
-    eyebrow: "صلة محلية. ذكرى تدوم.",
-    welcome: (name) => `مرحباً بك في متجر ${name} المغربي.`,
-    intro:
-      "ذكريات سفر رقمية وقطع مستوحاة من الحرف المغربية، يشاركها مرشدك المحلي. احتفظ بقليل من رحلتك.",
-    guide: "يشاركها مرشدك",
-    preference: "لغة المرشد المفضلة",
-    curated: "من الرحلة، لذكرياتك.",
-    heroNote: "صورة تجريبية مولّدة بالذكاء الاصطناعي وليست منتج Etsy حقيقياً",
-    code: "الرمز الترويجي لمرشدك",
-    copy: "نسخ الرمز الترويجي",
-    copied: "تم نسخ الرمز",
-    copyFailed: "النسخ غير متاح. حدّد الرمز المعروض لنسخه يدوياً.",
-    coupon:
-      "أدخل الرمز عند الدفع على Etsy فقط إذا تأكدت صلاحية القسيمة وانطباقها. لا نعد بأي خصم في هذا العرض.",
-    discount: "خصم 1 دولار على Etsy",
-    discountScope: "للمنتجات المؤهلة المحددة فقط. تحقق من الصلاحية عند الدفع.",
-    all: "الكل",
-    digital: "تنزيل رقمي",
-    physical: "منتج ملموس",
-    both: "كل المنتجات",
-    digitalTab: "ذكريات رقمية",
-    physicalTab: "قطع حرفية",
-    catalogTitle: "اكتشف شيئاً يستحق الاحتفاظ به.",
-    catalogIntro: "ذكريات رقمية لحكاياتك. وقطع لمغامراتك اليومية.",
-    category: "المجموعة",
-    allCategories: "كل المجموعات",
-    search: "البحث في المتجر",
-    placeholder: "ابحث عن ذكراك القادمة…",
-    results: "منتجات",
-    languages: "اللغات",
-    neutral: "لا يعتمد على اللغة",
-    price: "سعر الكتالوج",
-    discountPrice: "سعر بقسيمة موثقة",
-    view: "عرض هذا المنتج على Etsy",
-    unavailable: "رابط Etsy غير متصل",
-    details: "استكشف المنتج",
-    back: "العودة إلى المجموعة",
-    empty: "ذكرى أخرى بانتظارك.",
-    emptyText: "جرّب لغة أو مجموعة أو بحثاً آخر.",
-    reset: "إعادة ضبط الفلاتر",
-    illustration: "غلاف توضيحي",
-    generated: "صورة تجريبية مولّدة بالذكاء الاصطناعي",
-    photo: "صورة مرجعية",
-    unverified: "القسيمة غير موثقة",
-    stepTitle: "رحلة بسيطة وصولاً إلى Etsy.",
-    step1: "اختر ذكراك",
-    step1Text: "استكشف المجموعة واختر ذكرى رقمية أو قطعة ملموسة.",
-    step2: "احتفظ برمز مرشدك",
-    step2Text:
-      "انسخ الرمز الترويجي واستخدمه فقط عند تأكيد Etsy صلاحية القسيمة.",
-    step3: "اشترِ على Etsy",
-    step3Text: "يتولى بائع Etsy التوفر والشحن والتنزيلات والدفع.",
-    shipping:
-      "منتج ملموس: تحقق من المواد والأبعاد والشحن في صفحة Etsy الفعلية.",
-    download:
-      "منتج رقمي: تحقق من التنسيقات والوصول واللغات في صفحة Etsy الفعلية.",
-    footer: "معرفة محلية. ذكريات تدوم.",
-    footerNote: "يحدد Etsy السعر النهائي والشحن والضرائب.",
-    home: "الرئيسية",
-    join: "انضم كشريك",
-    approved: "مرشد معتمد",
-    pending: "هذا المتجر بانتظار اعتماد المرشد.",
-    suspended: "هذا المتجر غير متاح حالياً.",
-    inactiveNote: "لم تُفعّل عمليات الشراء أو العروض لهذا المرشد.",
-    outTitle: "رابط هذا المنتج على Etsy غير متصل بعد.",
-    outText:
-      "لا توجد وجهة شراء معتمدة لهذا المنتج. تتبع النقرات الخارجية غير مهيأ.",
-    outBack: "العودة إلى متجر مرشدك",
-  },
 };
-export const categoryTranslations: Record<
-  string,
-  { fr: string; es: string; ar: string }
-> = {
-  "Desert Scrapbooks": {
-    fr: "Souvenirs du désert",
-    es: "Álbumes del desierto",
-    ar: "ألبومات الصحراء",
-  },
-  "Marrakech Travel Guides": {
-    fr: "Guides de Marrakech",
-    es: "Guías de Marrakech",
-    ar: "أدلة مراكش",
-  },
-  "Moroccan Memory Kits": {
-    fr: "Souvenirs du Maroc",
-    es: "Recuerdos de Marruecos",
-    ar: "ذكريات المغرب",
-  },
-  "Essaouira Collections": {
-    fr: "Collections d’Essaouira",
-    es: "Colecciones de Essaouira",
-    ar: "مجموعات الصويرة",
-  },
-  "Ourika Valley Memories": {
-    fr: "Souvenirs de l’Ourika",
-    es: "Recuerdos de Ourika",
-    ar: "ذكريات أوريكا",
-  },
-  "Leather & Travel Accessories": {
-    fr: "Cuir et accessoires de voyage",
-    es: "Cuero y accesorios de viaje",
-    ar: "الجلد وإكسسوارات السفر",
-  },
-  "Artisan Home & Gifts": {
-    fr: "Artisanat et cadeaux",
-    es: "Artesanía y regalos",
-    ar: "الحرف والهدايا",
-  },
-  "Moroccan Textiles": {
-    fr: "Textiles marocains",
-    es: "Textiles marroquíes",
-    ar: "المنسوجات المغربية",
-  },
-};
+export const categoryTranslations: Record<string, { fr: string; es: string }> =
+  {
+    "Desert Scrapbooks": {
+      fr: "Albums de souvenirs du désert",
+      es: "Álbumes de recuerdos del desierto",
+    },
+    "Marrakech Travel Guides": {
+      fr: "Guides de Marrakech",
+      es: "Guías de Marrakech",
+    },
+    "Moroccan Memory Kits": {
+      fr: "Souvenirs du Maroc",
+      es: "Recuerdos de Marruecos",
+    },
+    "Essaouira Collections": {
+      fr: "Collections d’Essaouira",
+      es: "Colecciones de Essaouira",
+    },
+    "Ourika Valley Memories": {
+      fr: "Souvenirs de l’Ourika",
+      es: "Recuerdos de Ourika",
+    },
+    "Leather & Travel Accessories": {
+      fr: "Cuir et accessoires de voyage",
+      es: "Cuero y accesorios de viaje",
+    },
+    "Artisan Home & Gifts": {
+      fr: "Artisanat et cadeaux",
+      es: "Artesanía y regalos",
+    },
+    "Moroccan Textiles": {
+      fr: "Textiles marocains",
+      es: "Textiles marroquíes",
+    },
+    "Scrapbook Styles": {
+      fr: "Styles d’albums de souvenirs",
+      es: "Estilos de álbumes de recuerdos",
+    },
+    "Instagram Stories": {
+      fr: "Stories Instagram",
+      es: "Historias de Instagram",
+    },
+    "Instagram Posts": {
+      fr: "Publications Instagram",
+      es: "Publicaciones de Instagram",
+    },
+    "T-shirt Designs": {
+      fr: "Motifs pour t-shirts",
+      es: "Diseños para camisetas",
+    },
+    "Hoodie Designs": {
+      fr: "Motifs pour sweats à capuche",
+      es: "Diseños para sudaderas",
+    },
+    "Canva Templates": { fr: "Modèles Canva", es: "Plantillas de Canva" },
+    "Journal Templates": {
+      fr: "Modèles de carnets",
+      es: "Plantillas de diarios",
+    },
+    Clothing: { fr: "Vêtements", es: "Ropa" },
+    Scrapbooks: { fr: "Albums de souvenirs", es: "Álbumes de recuerdos" },
+    Gifts: { fr: "Cadeaux", es: "Regalos" },
+    Journals: { fr: "Carnets", es: "Diarios" },
+  };
 export function categoryLabel(category: string, locale: StoreLocale) {
   return locale === "en"
     ? category

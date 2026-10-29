@@ -57,7 +57,7 @@ test.beforeEach(async ({ request }) => {
   ).toBe(200);
 });
 
-test("production pages load only saved records and clearly distinguish unavailable traffic tracking", async ({
+test("production pages load only saved records and show recorded traffic without public offsets", async ({
   page,
   request,
 }) => {
@@ -72,7 +72,7 @@ test("production pages load only saved records and clearly distinguish unavailab
   await page.goto("/admin");
   await expect(page.getByTestId("admin-confirmed-sales")).toHaveText("0");
   await expect(
-    page.getByText("No tracking data available", { exact: true }).first(),
+    page.getByText("Recorded customer visits", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "No sales recorded", exact: true }),

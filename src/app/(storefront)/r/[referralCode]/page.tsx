@@ -10,6 +10,8 @@ import { catalogCategories } from "@/features/products/catalog";
 import { sharedStorageEnabled } from "@/features/platform/server-database";
 import { getSharedStorefront } from "@/features/storefront/shared-server";
 import { SharedStorefront } from "@/features/storefront/components/shared-storefront";
+import { parseStoreLocale } from "@/features/storefront/rules";
+import { shopCopy } from "@/features/storefront/shop-copy";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "The Morocco Scrapbook",
@@ -26,12 +28,19 @@ export default async function GuideStorefrontPage({
 }) {
   const { referralCode } = await params;
   const query = await searchParams;
+  const loading =
+    shopCopy[
+      parseStoreLocale(typeof query.lang === "string" ? query.lang : undefined)
+    ].loading;
   if (sharedStorageEnabled()) {
     const snapshot = await getSharedStorefront(referralCode);
     if (!snapshot) notFound();
     return (
-      <Suspense fallback={<div className="sf-loading">Loading store…</div>}>
-        <SharedStorefront initial={snapshot} />
+      <Suspense fallback={<div className="sf-loading">{loading}</div>}>
+        <SharedStorefront
+          key={snapshot.guide.referralCode}
+          initial={snapshot}
+        />
       </Suspense>
     );
   }
@@ -46,9 +55,7 @@ export default async function GuideStorefrontPage({
   )
     notFound();
   return (
-    <Suspense
-      fallback={<div className="sf-loading">IXITRI · Loading store…</div>}
-    >
+    <Suspense fallback={<div className="sf-loading">IXITRI · {loading}</div>}>
       <GuideStorefront
         guide={guide}
         products={products}

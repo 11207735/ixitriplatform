@@ -28,6 +28,7 @@ import { getGuideInbox } from "../inbox";
 import { SaleDetails } from "../components/sale-details";
 import { MessageAction } from "../components/message-action";
 import { businessDate } from "@/features/platform/payout-schedule";
+import { useGuideMetrics } from "@/features/platform/guide-metrics";
 
 type Period = "all" | "weekly" | "daily" | "custom";
 type Tab = "statistics" | "orders" | "payouts";
@@ -35,6 +36,7 @@ const tabs: Tab[] = ["statistics", "orders", "payouts"];
 
 export function GuideOverview() {
   const state = usePlatform();
+  const metrics = useGuideMetrics();
   const guide =
     state.guides.find((g) => g.id === state.selectedGuide) ?? state.guides[0];
   const balances = guideBalances(
@@ -151,13 +153,13 @@ export function GuideOverview() {
         {[
           {
             label: "Total QR Visits",
-            value: "—",
+            value: metrics?.visits.toLocaleString("en") ?? "—",
             icon: ScanLine,
             tone: "green",
           },
           {
             label: "Etsy Clicks",
-            value: "—",
+            value: metrics?.clicks.toLocaleString("en") ?? "—",
             icon: MousePointer2,
             tone: "blue",
           },
@@ -181,16 +183,18 @@ export function GuideOverview() {
       </div>
       <p className="gd-period-caption">
         {periodLabel}
-        {" · No tracking data available"}
+        {metrics
+          ? " · Visits and clicks are lifetime totals"
+          : " · No tracking data available"}
       </p>
       <section className="gd-updates" aria-labelledby="guide-updates-heading">
         <div className="gd-section-title">
           <h2 id="guide-updates-heading">Guide Updates</h2>
-          <Link href="/guide/messages">
+          <Link prefetch={false} href="/guide/messages">
             View All <ChevronRight size={19} />
           </Link>
         </div>
-        <Link href="/guide/transfers" className="gd-text-link">
+        <Link prefetch={false} href="/guide/transfers" className="gd-text-link">
           View transfer history <ArrowUpRight size={16} />
         </Link>
         <div
@@ -363,7 +367,11 @@ export function GuideOverview() {
                 transfers={transfers.filter((t) => inPeriod(t.paidAt))}
                 compact
               />
-              <Link className="gd-text-link" href="/guide/transfers">
+              <Link
+                prefetch={false}
+                className="gd-text-link"
+                href="/guide/transfers"
+              >
                 All bank transfers <ArrowUpRight size={16} />
               </Link>
             </>
@@ -374,7 +382,9 @@ export function GuideOverview() {
         <section className="gd-confirmed-sales" aria-label="Sale confirmations">
           <div className="gd-section-title">
             <h2>Confirmation sells</h2>
-            <Link href="/guide/messages">View all confirmations</Link>
+            <Link prefetch={false} href="/guide/messages">
+              View all confirmations
+            </Link>
           </div>
           {guideWalletCurrencies(guide, confirmations)
             .filter((currency) => currency !== guide.lifetime.currency)
@@ -402,7 +412,11 @@ export function GuideOverview() {
         </section>
       )}
       {guide.status === "approved" ? (
-        <Link href={getGuideSharingPath(guide)} className="gd-store-card">
+        <Link
+          prefetch={false}
+          href={getGuideSharingPath(guide)}
+          className="gd-store-card"
+        >
           {featured && (
             <Image
               src={featured.image.src}
@@ -427,7 +441,11 @@ export function GuideOverview() {
       )}
       {messages[0] && (
         <>
-          <Link className="gd-latest-message" href="/guide/messages">
+          <Link
+            prefetch={false}
+            className="gd-latest-message"
+            href="/guide/messages"
+          >
             <strong>
               {messages[0].pinned ? "Pinned · " : ""}
               {messages[0].title}
@@ -458,8 +476,8 @@ export function GuideOverview() {
             }}
           >
             <p>
-              Filter recorded commissions, orders and transfers by date. No
-              tracking data available for QR visits or Etsy clicks.
+              Filter recorded commissions, orders and transfers by date. Visits
+              and Etsy clicks show lifetime totals.
             </p>
             <label>
               From

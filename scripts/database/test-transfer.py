@@ -117,5 +117,43 @@ class TransferTests(unittest.TestCase):
         self.assertEqual(manifest['state_bytes'], len(self.raw.encode()))
         self.assertEqual(manifest['revision'], 52)
 
+    def test_traffic_rows_survive_export_and_rehearsal_without_touching_platform_or_credentials(self):
+        with closing(sqlite3.connect(self.source)) as source, source:
+            source.executescript((ROOT / 'migrations/0003_guide_traffic.sql').read_text())
+            source.executescript((ROOT / 'migrations/0004_guide_likes.sql').read_text())
+            source.execute('INSERT INTO guide_likes VALUES(?,?,?)', ['guide-one', 'anonymous-visitor-hash', 123456789])
+            source.execute('INSERT INTO guide_like_totals VALUES(?,?)', ['guide-one', 1])
+            source.execute('INSERT INTO guide_traffic VALUES(?,?,?)', ['guide-one', 7, 3])
+            source.execute('INSERT INTO guide_traffic_receipts VALUES(?,?)', ['test-receipt', 9999999999999])
+        manifest = exporter.export(self.source, self.output)
+        self.assertEqual(manifest['tables']['guide_traffic'], 1)
+        self.assertEqual(manifest['tables']['guide_likes'], 1)
+        self.assertEqual(manifest['tables']['guide_like_totals'], 1)
+        target = self.target()
+        target.executescript(self.output.read_text())
+        with closing(sqlite3.connect(self.source)) as source:
+            for table in {**exporter.TABLES, **exporter.TRAFFIC_TABLES}:
+                self.assertEqual(source.execute('SELECT * FROM ' + table).fetchall(), target.execute('SELECT * FROM ' + table).fetchall())
+        result = subprocess.run([sys.executable, str(ROOT / 'scripts/database/verify-transfer.py'), '--source', str(self.source), '--sql', str(self.output)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(json.loads(result.stdout)['exact_traffic_tables_match'])
+
+    def test_existing_traffic_also_blocks_import_into_a_nonempty_target(self):
+        exporter.export(self.source, self.output)
+        target = self.target()
+        target.execute('INSERT INTO guide_traffic VALUES(?,?,?)', ['existing-guide', 9, 4])
+        target.commit()
+        with self.assertRaises(sqlite3.IntegrityError):
+            target.executescript(self.output.read_text())
+        self.assertEqual(target.execute('SELECT * FROM guide_traffic').fetchall(), [('existing-guide', 9, 4)])
+        self.assertEqual(target.execute('SELECT count(*) FROM platform').fetchone()[0], 0)
+
+    def test_required_authentication_tables_still_fail_closed_when_missing(self):
+        with closing(sqlite3.connect(self.source)) as source, source:
+            source.execute('DROP TABLE guide_credentials')
+        with self.assertRaises(sqlite3.OperationalError):
+            exporter.export(self.source, self.output)
+        self.assertFalse(self.output.exists())
+
 if __name__ == '__main__':
     unittest.main()

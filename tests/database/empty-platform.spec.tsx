@@ -69,14 +69,14 @@ test("empty production state renders orders, overview, analytics and commissions
   expect(render(<GuidesView />)).toContain("No guides yet");
   expect(render(<GuideWalletsView />)).toContain("No guide wallets yet");
   for (const component of [
-    <Overview />,
-    <OrdersView />,
-    <FinancialView />,
-    <ProductsView />,
-    <GuidesView />,
-    <GuideWalletsView />,
-    <GuideShopsView />,
-    <AnalyticsView kind="reports" />,
+    <Overview key="Overview" />,
+    <OrdersView key="OrdersView" />,
+    <FinancialView key="FinancialView" />,
+    <ProductsView key="ProductsView" />,
+    <GuidesView key="GuidesView" />,
+    <GuideWalletsView key="GuideWalletsView" />,
+    <GuideShopsView key="GuideShopsView" />,
+    <AnalyticsView key="reports" kind="reports" />,
   ]) {
     const html = render(component);
     expect(html).not.toMatch(

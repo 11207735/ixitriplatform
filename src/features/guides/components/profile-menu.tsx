@@ -45,11 +45,11 @@ export function GuideProfileMenu() {
           <small>{guide.code}</small>
         </p>
         <MyStoreMenuItem onNavigate={close} />
-        <Link href="/guide/store" onClick={close}>
+        <Link prefetch={false} href="/guide/store" onClick={close}>
           <QrCode size={18} />
           Store & sharing
         </Link>
-        <Link href="/guide/login" onClick={close}>
+        <Link prefetch={false} href="/guide/login" onClick={close}>
           <LogIn size={18} />
           Login preview
         </Link>

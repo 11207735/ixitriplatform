@@ -39,6 +39,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <div className="gd-identity">
             {pathname !== "/guide" ? (
               <Link
+                prefetch={false}
                 href="/guide"
                 className="gd-back"
                 aria-label="Back to dashboard"
@@ -59,6 +60,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             )}
           </div>
           <Link
+            prefetch={false}
             href="/guide/messages"
             className="gd-menu-button gd-mail-button"
             aria-label="IXITRI Support messages and updates"

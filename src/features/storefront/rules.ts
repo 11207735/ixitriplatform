@@ -9,7 +9,8 @@ export function parseStoreLocale(
   value: string | undefined,
   preferred = "EN",
 ): StoreLocale {
-  return value === "en" || value === "fr" || value === "es" || value === "ar"
+  if (value !== undefined && !["en", "fr", "es"].includes(value)) return "en";
+  return value === "en" || value === "fr" || value === "es"
     ? value
     : preferred === "FR"
       ? "fr"
@@ -27,7 +28,7 @@ export function isVisibleInLanguage(
     product.languages.includes(language.toUpperCase())
   );
 }
-/** Canonical HTTPS listing identity; never accept request-supplied destinations. */
+/** HTTPS Etsy listing identity; preserve Admin's exact URL, including query parameters. */
 export function validateEtsyListingUrl(
   value: string | null,
   listingId: string | null = null,
@@ -36,7 +37,7 @@ export function validateEtsyListingUrl(
   try {
     const url = new URL(value);
     const match = url.pathname.match(
-      /^\/listing\/(\d{1,30})(?:\/[a-zA-Z0-9_-]+)?\/?$/,
+      /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?listing\/(\d{1,30})(?:\/[a-zA-Z0-9_-]+)?\/?$/,
     );
     if (
       url.protocol !== "https:" ||
@@ -44,8 +45,6 @@ export function validateEtsyListingUrl(
       url.username ||
       url.password ||
       url.port ||
-      url.search ||
-      url.hash ||
       !match ||
       (listingId && listingId !== match[1])
     )

@@ -50,6 +50,7 @@ export function sharedStorefrontSnapshot(
     revision,
     guide: {
       name: getGuideShopName(guide),
+      bios: guide.bios,
       profileImage: guide.profileImage
         ? {
             src: guide.profileImage,
@@ -83,7 +84,11 @@ export function sharedStorefrontSnapshot(
         ? Object.fromEntries(
             Object.entries(product.translations).map(([language, entry]) => [
               language,
-              { title: entry.title, description: entry.description },
+              {
+                title: entry.title,
+                description: entry.description,
+                subtitle: entry.subtitle,
+              },
             ]),
           )
         : undefined,
@@ -99,6 +104,7 @@ export function sharedStorefrontSnapshot(
           backgroundImage: design.backgroundImage,
           profileName: design.profileName,
           profileSubtitle: design.profileSubtitle,
+          profileSubtitles: design.profileSubtitles,
           profileImage: design.profileImage,
           brandName: design.brandName,
           mainProductId: design.mainProductId,
@@ -116,6 +122,7 @@ export function sharedStorefrontSnapshot(
         id: collection.id,
         title: collection.title,
         description: collection.description,
+        translations: collection.translations,
         image: collection.image,
         productIds: collection.productIds.filter((id) => productIds.has(id)),
       }))

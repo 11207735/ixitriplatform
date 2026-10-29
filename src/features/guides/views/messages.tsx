@@ -92,7 +92,7 @@ export function GuideMessages() {
           </p>
         </div>
       )}
-      <Link href="/guide/transfers" className="gd-text-link">
+      <Link prefetch={false} href="/guide/transfers" className="gd-text-link">
         View transfer history
       </Link>
     </section>

@@ -26,6 +26,7 @@ export type CatalogCategory = (typeof catalogCategories)[number];
 export interface ProductTranslation {
   title: string;
   description: string;
+  subtitle?: string;
 }
 export interface CatalogImage {
   src: string;

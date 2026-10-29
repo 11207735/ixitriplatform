@@ -14,6 +14,12 @@ const strings = (value: unknown, max = 5000): value is string[] =>
   Array.isArray(value) &&
   value.length <= max &&
   value.every((item) => text(item, 200));
+const descriptions = (value: unknown) =>
+  value === undefined ||
+  (object(value) &&
+    Object.entries(value).every(
+      ([key, entry]) => ["EN", "FR", "ES"].includes(key) && text(entry, 500),
+    ));
 const money = (value: unknown) =>
   object(value) &&
   Number.isSafeInteger(value.amountMinor) &&
@@ -182,7 +188,8 @@ export function validPlatformState(value: unknown): value is PlatformState {
                 ["EN", "FR", "ES"].includes(lang) &&
                 object(entry) &&
                 text(entry.title, 120) &&
-                text(entry.description, 2000),
+                text(entry.description, 2000) &&
+                (entry.subtitle === undefined || text(entry.subtitle, 500)),
             ))),
     )
   )
@@ -194,6 +201,7 @@ export function validPlatformState(value: unknown): value is PlatformState {
         text(g.id, 80) &&
         text(g.name, 100) &&
         (g.shopName === undefined || text(g.shopName, 100)) &&
+        descriptions(g.bios) &&
         (g.profileImage === undefined ||
           (text(g.profileImage, 3_000_000) &&
             isCatalogImageSource(g.profileImage))) &&
@@ -221,7 +229,8 @@ export function validPlatformState(value: unknown): value is PlatformState {
             Number(g.verificationAttempts) >= 0)) &&
         text(g.code, 64) &&
         normalizeSharedGuideCode(g.code) === g.code &&
-        ["EN", "FR", "ES"].includes(String(g.language)) &&
+        // Preserve legacy accounts; new preferences are validated separately.
+        ["EN", "FR", "ES", "AR"].includes(String(g.language)) &&
         ["pending", "approved", "suspended", "rejected"].includes(
           String(g.status),
         ) &&
@@ -248,6 +257,7 @@ export function validPlatformState(value: unknown): value is PlatformState {
         strings(shop.excludedProductIds) &&
         (!shop.design ||
           (object(shop.design) &&
+            descriptions(shop.design.profileSubtitles) &&
             (!shop.design.productIds || strings(shop.design.productIds)) &&
             ["backgroundImage", "profileImage"].every(
               (key) =>
@@ -276,6 +286,15 @@ export function validPlatformState(value: unknown): value is PlatformState {
         text(c.owner, 80) &&
         text(c.title, 120) &&
         text(c.description, 2000) &&
+        (c.translations === undefined ||
+          (object(c.translations) &&
+            Object.entries(c.translations).every(
+              ([language, entry]) =>
+                ["EN", "FR", "ES"].includes(language) &&
+                object(entry) &&
+                text(entry.title, 120) &&
+                text(entry.description, 2000),
+            ))) &&
         typeof c.active === "boolean" &&
         strings(c.productIds) &&
         (!c.image ||

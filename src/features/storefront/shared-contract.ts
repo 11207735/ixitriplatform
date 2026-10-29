@@ -8,6 +8,7 @@ export interface PublicShopCollection {
   id: string;
   title: string;
   description: string;
+  translations?: import("@/features/platform/shop-catalog").ShopCollection["translations"];
   image: string;
   productIds: string[];
 }

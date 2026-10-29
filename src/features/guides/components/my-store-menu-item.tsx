@@ -15,7 +15,12 @@ export function MyStoreMenuItem({
     state.guides.find((g) => g.id === state.selectedGuide) ?? state.guides[0];
   const href = guide.status === "approved" ? getGuideSharingPath(guide) : null;
   return href ? (
-    <Link href={href} className={className} onClick={onNavigate}>
+    <Link
+      prefetch={false}
+      href={href}
+      className={className}
+      onClick={onNavigate}
+    >
       <Store size={20} strokeWidth={1.6} /> My Store
     </Link>
   ) : (

@@ -1,4 +1,8 @@
-import type { CatalogProduct } from "@/features/products/catalog";
+import type {
+  CatalogProduct,
+  CatalogLanguage,
+  ProductTranslation,
+} from "@/features/products/catalog";
 import type { PlatformState } from "./store";
 
 export type ShopCollection = {
@@ -6,6 +10,7 @@ export type ShopCollection = {
   owner: string;
   title: string;
   description: string;
+  translations?: Partial<Record<CatalogLanguage, ProductTranslation>>;
   image: string;
   productIds: string[];
   active: boolean;
@@ -21,6 +26,7 @@ export type ShopDesign = {
   backgroundImage?: string;
   profileName?: string;
   profileSubtitle?: string;
+  profileSubtitles?: Partial<Record<CatalogLanguage, string>>;
   profileImage?: string;
   profileMotto?: string;
   followers?: number | null;

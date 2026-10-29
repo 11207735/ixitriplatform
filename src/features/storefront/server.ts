@@ -5,7 +5,7 @@ import {
 } from "@/features/platform/server-database";
 import { getShopProducts } from "@/features/platform/shop-catalog";
 import { normalizeGuideCode } from "@/features/referrals/codes";
-import { approvedEtsyDestinations, verifiedStoreCoupons } from "@/config/etsy";
+import { verifiedStoreCoupons } from "@/config/etsy";
 import { validateEtsyListingUrl, getActivePromotion } from "./rules";
 import type { StorefrontGuide, StorefrontProduct } from "./types";
 import type { CatalogProduct } from "@/features/products/catalog";
@@ -22,6 +22,7 @@ export async function getStorefrontGuide(
   if (!source) return null;
   return {
     name: getGuideShopName(source),
+    bios: source.bios,
     profileImage: source.profileImage
       ? {
           src: source.profileImage,
@@ -41,12 +42,7 @@ export async function getStorefrontGuide(
 export function getApprovedEtsyDestination(
   product: CatalogProduct,
 ): string | null {
-  if (
-    product.status !== "active" ||
-    !product.etsyUrl ||
-    approvedEtsyDestinations[product.id] !== product.etsyUrl
-  )
-    return null;
+  if (product.status !== "active" || !product.etsyUrl) return null;
   return validateEtsyListingUrl(product.etsyUrl, product.etsyListingId);
 }
 export async function getStorefrontProducts(

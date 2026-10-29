@@ -35,6 +35,7 @@ export function LanguagesView() {
         [language]: {
           title: String(data.get("title")).trim(),
           description: String(data.get("description")).trim(),
+          subtitle: String(data.get("subtitle") ?? "").trim(),
         },
       },
     });
@@ -52,7 +53,8 @@ export function LanguagesView() {
       />
       <BackendNotice>
         Saved translations appear in guide shops when travelers select the
-        matching language.
+        matching language. Missing translations keep the original text. Add each
+        language below.
       </BackendNotice>
       <div className="ad-language-cards">
         {[
@@ -136,6 +138,15 @@ export function LanguagesView() {
               defaultValue={
                 saved?.description ??
                 (language === "EN" ? product?.description : "")
+              }
+            />
+          </Field>
+          <Field label="Localized product subtitle (optional)">
+            <input
+              name="subtitle"
+              maxLength={500}
+              defaultValue={
+                saved?.subtitle ?? (language === "EN" ? product?.subtitle : "")
               }
             />
           </Field>

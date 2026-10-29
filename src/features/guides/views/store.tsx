@@ -19,7 +19,10 @@ import type { AdminGuide, AdminProduct } from "@/features/admin/types";
 import { usePlatform } from "@/features/platform/store";
 import { getGuideStoreProducts } from "@/features/platform/shop-catalog";
 import { getGuideSharingPath } from "../store-links";
-import { isVisibleInLanguage } from "@/features/storefront/rules";
+import {
+  isVisibleInLanguage,
+  parseStoreLocale,
+} from "@/features/storefront/rules";
 import { ProductImage } from "@/features/products/product-image";
 import { formatMoney } from "@/lib/format";
 import {
@@ -28,20 +31,26 @@ import {
   PlatformNotice,
 } from "@/features/partners/components/primitives";
 import { QrTools } from "../components/qr-tools";
+import { useGuideMetrics } from "@/features/platform/guide-metrics";
 function StorePerformanceCards({ guide }: { guide: AdminGuide }) {
+  const metrics = useGuideMetrics();
   return (
     <div className="pk-guide-metrics">
       {[
         {
           label: "Total store visits",
-          value: "—",
-          caption: "No tracking data available",
+          value: metrics?.visits.toLocaleString("en") ?? "—",
+          caption: metrics
+            ? "Recorded lifetime visits"
+            : "No tracking data available",
           icon: ScanLine,
         },
         {
           label: "Etsy outbound clicks",
-          value: "—",
-          caption: "No tracking data available",
+          value: metrics?.clicks.toLocaleString("en") ?? "—",
+          caption: metrics
+            ? "Recorded lifetime clicks"
+            : "No tracking data available",
           icon: MousePointer2,
         },
         {
@@ -84,7 +93,7 @@ function StoreCatalogPreview({
   products: { product: AdminProduct }[];
   guide: AdminGuide;
 }) {
-  const language = guide.language.toLowerCase();
+  const language = parseStoreLocale(undefined, guide.language);
   const [message, setMessage] = useState("");
   async function action(productId: string, share = false) {
     const url = new URL(storePath, window.location.origin);
@@ -146,6 +155,7 @@ function StoreCatalogPreview({
               </span>
               <div className="pk-store-product-actions">
                 <Link
+                  prefetch={false}
                   href={`${storePath}?${product.localOnly ? "previewProduct" : "product"}=${product.id}&lang=${language}`}
                   aria-label={`Preview ${product.title} as tourist`}
                 >
@@ -191,7 +201,7 @@ export function GuideStoreOverview() {
     state.guides.find((item) => item.id === state.selectedGuide) ??
     state.guides[0];
   const name = guide.name.replace(/\s*· Demo$/, "");
-  const language = guide.language.toLowerCase() as "en" | "fr" | "es";
+  const language = parseStoreLocale(undefined, guide.language);
   const products = getGuideStoreProducts(state, guide.id)
     .filter(
       (product) =>
@@ -212,7 +222,11 @@ export function GuideStoreOverview() {
           </p>
         </div>
         {storePath ? (
-          <Link className="pk-button pk-primary" href={storePath}>
+          <Link
+            prefetch={false}
+            className="pk-button pk-primary"
+            href={storePath}
+          >
             View My Store
             <ArrowUpRight size={18} />
           </Link>
@@ -282,11 +296,16 @@ export function GuideStoreOverview() {
                 <small>Coupon unverified · no discount promised</small>
               </div>
               <div className="pk-store-preview-actions">
-                <Link href={storePath} className="pk-button pk-primary">
+                <Link
+                  prefetch={false}
+                  href={storePath}
+                  className="pk-button pk-primary"
+                >
                   View My Store
                   <ArrowUpRight size={16} />
                 </Link>
                 <Link
+                  prefetch={false}
                   href={`${storePath}?lang=${language}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -297,8 +316,8 @@ export function GuideStoreOverview() {
                 </Link>
               </div>
               <PlatformNotice>
-                Tourist pages expose public product information only. No live
-                visits, clicks or purchases are tracked.
+                Tourist pages expose public product information only. Visits and
+                Etsy clicks are tracked; purchases require Admin confirmation.
               </PlatformNotice>
             </PartnerPanel>
           </div>

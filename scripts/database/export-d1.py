@@ -15,6 +15,12 @@ TABLES = {
     'guide_login_limits': ['key', 'attempts', 'reset_at'],
     'guide_password_resets': ['guide_id', 'token_hash', 'expires_at'],
 }
+TRAFFIC_TABLES = {
+    'guide_traffic': ['guide_id', 'visits', 'clicks'],
+    'guide_traffic_receipts': ['event_id', 'expires_at'],
+    'guide_likes': ['guide_id', 'visitor_id', 'created_at'],
+    'guide_like_totals': ['guide_id', 'likes'],
+}
 
 def export(source, output):
     source = Path(source).resolve(strict=True)
@@ -29,7 +35,7 @@ def export(source, output):
         if db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
             raise ValueError('SQLite integrity check failed')
         names = {name for name, in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
-        unknown = names - set(TABLES) - {'platform', 'platform_state_chunks', 'd1_migrations', '_ixitri_import_guard'}
+        unknown = names - set(TABLES) - set(TRAFFIC_TABLES) - {'platform', 'platform_state_chunks', 'd1_migrations', '_ixitri_import_guard'}
         if unknown:
             raise ValueError('Unrecognized tables; review before transferring: ' + ', '.join(sorted(unknown)))
         row = db.execute('SELECT revision,state FROM platform WHERE id=1').fetchone()
@@ -64,7 +70,7 @@ def export(source, output):
             '-- PRIVATE: password hashes, profiles and financial data. Import only into an EMPTY, OFFLINE database after migrations.',
             'CREATE TABLE IF NOT EXISTS _ixitri_import_guard (id INTEGER PRIMARY KEY CHECK(id=1), token TEXT NOT NULL, allowed INTEGER NOT NULL CHECK(allowed=1));',
         ]
-        checks = ' AND '.join('NOT EXISTS(SELECT 1 FROM ' + table + ')' for table in ['platform', 'platform_state_chunks', *TABLES])
+        checks = ' AND '.join('NOT EXISTS(SELECT 1 FROM ' + table + ')' for table in ['platform', 'platform_state_chunks', *TABLES, *TRAFFIC_TABLES])
         lines.append('INSERT INTO _ixitri_import_guard(id, token, allowed) SELECT 1, ' + literal(token) + ', CASE WHEN ' + checks + ' THEN 1 ELSE 0 END;')
         guard = ' WHERE EXISTS(SELECT 1 FROM _ixitri_import_guard WHERE id=1 AND allowed=1 AND token=' + literal(token) + ')'
         def insert(table, columns, values):
@@ -73,8 +79,9 @@ def export(source, output):
         for part, chunk in enumerate(chunks[1:], 1):
             insert('platform_state_chunks', ['platform_id', 'part', 'content'], [1, part, chunk])
         counts = {'platform': 1, 'platform_state_chunks': len(chunks) - 1}
-        for table, columns in TABLES.items():
-            rows = db.execute('SELECT ' + ','.join(columns) + ' FROM ' + table).fetchall()
+        for table, columns in {**TABLES, **TRAFFIC_TABLES}.items():
+            # Legacy backups predate engagement tables and must remain exportable.
+            rows = db.execute('SELECT ' + ','.join(columns) + ' FROM ' + table).fetchall() if table in names or table in TABLES else []
             counts[table] = len(rows)
             for values in rows:
                 insert(table, columns, values)

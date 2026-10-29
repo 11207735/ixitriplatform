@@ -110,11 +110,15 @@ function ProfileEditor({ guide }: { guide: AdminGuide }) {
           <span>
             <Store size={19} /> Your personal tourist storefront
           </span>
-          <Link href={getGuideSharingPath(guide)} className="gd-primary">
+          <Link
+            prefetch={false}
+            href={getGuideSharingPath(guide)}
+            className="gd-primary"
+          >
             Open my store
             <ArrowUpRight size={16} />
           </Link>
-          <Link href="/guide/qr" className="gd-text-link">
+          <Link prefetch={false} href="/guide/qr" className="gd-text-link">
             My QR & promo code →
           </Link>
         </div>

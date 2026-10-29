@@ -18,13 +18,14 @@ import {
   X,
 } from "lucide-react";
 import type { CatalogImage } from "@/features/products/catalog";
-import {
-  isProductVideoSource,
-  productPreviewVideo,
-} from "@/features/products/preview-video";
+import { isProductVideoSource } from "@/features/products/preview-video";
 import { Artwork } from "@/features/products/artwork";
 import { whatsappBusinessUrl } from "@/config/ixitri-shop";
 import { parseStoreLocale } from "../rules";
+import { useShopEngagement } from "./shop-engagement";
+import { publicCounts } from "../public-counts";
+import { categoryLabel } from "../messages";
+import type { StoreLocale } from "../types";
 import { shopCopy } from "../shop-copy";
 import { ShopProductPage } from "./shop-product-page";
 import { ShopNavigation } from "./shop-navigation";
@@ -88,27 +89,11 @@ export interface IXITRIMobileShopProps {
   whatsappUrl?: string;
   onBuy?: (product: ShopProduct) => void;
   onLikeChange?: (liked: boolean) => void;
+  engagementEnabled?: boolean;
   language?: string;
   onLanguageChange?: (language: string) => void;
 }
 
-const faq = [
-  {
-    question: "What is included in the product?",
-    answer:
-      "Check the product details and the connected seller listing for the exact files, sizes, delivery, and usage license before buying.",
-  },
-  {
-    question: "Can I request a custom design?",
-    answer:
-      "Describe the destination, occasion, and style you have in mind. Copy your request or send it through the creator’s configured WhatsApp Business contact.",
-  },
-  {
-    question: "How do I use my promo code?",
-    answer:
-      "Copy your guide’s assigned code and enter it at checkout. The seller confirms whether the coupon is active and applies to your order.",
-  },
-];
 function whatsappLink(value: string | undefined, message: string) {
   if (!value) return null;
   try {
@@ -124,7 +109,14 @@ function whatsappLink(value: string | undefined, message: string) {
     return null;
   }
 }
-function Avatar({ profile }: { profile: ShopProfile }) {
+function Avatar({
+  profile,
+  locale,
+}: {
+  profile: ShopProfile;
+  locale: StoreLocale;
+}) {
+  const ui = shopCopy[locale];
   const crop = profile.avatar?.crop;
   return (
     <div className="ix-avatar-ring">
@@ -132,7 +124,7 @@ function Avatar({ profile }: { profile: ShopProfile }) {
         <div className="ix-avatar-image">
           <Artwork
             src={profile.avatar.src}
-            alt={`${profile.name} profile`}
+            alt={`${profile.name} ${ui.profile}`}
             crop={
               crop
                 ? {
@@ -150,7 +142,7 @@ function Avatar({ profile }: { profile: ShopProfile }) {
       ) : (
         <span
           role="img"
-          aria-label={`${profile.name} profile`}
+          aria-label={`${profile.name} ${ui.profile}`}
           className="ix-avatar-initials"
         >
           {profile.name
@@ -164,12 +156,19 @@ function Avatar({ profile }: { profile: ShopProfile }) {
     </div>
   );
 }
-function Rating({ product }: { product: ShopProduct }) {
+function Rating({
+  product,
+  locale,
+}: {
+  product: ShopProduct;
+  locale: StoreLocale;
+}) {
+  const ui = shopCopy[locale];
   if (product.rating === undefined) return null;
   return (
     <div
       className="ix-product-rating"
-      aria-label={`${product.rating} out of 5${product.reviewCount ? `, ${product.reviewCount} reviews` : ""}`}
+      aria-label={`${new Intl.NumberFormat(locale).format(product.rating)} ${ui.outOf} 5${product.reviewCount ? `, ${product.reviewCount} ${ui.reviews}` : ""}`}
     >
       <span className="ix-stars" aria-hidden="true">
         {Array.from({ length: 5 }, (_, index) => (
@@ -177,7 +176,7 @@ function Rating({ product }: { product: ShopProduct }) {
         ))}
       </span>
       <span>
-        {product.rating}
+        {new Intl.NumberFormat(locale).format(product.rating)}
         {product.reviewCount ? ` (${product.reviewCount})` : ""}
       </span>
     </div>
@@ -187,10 +186,12 @@ function ProductCard({
   product,
   onOpen,
   compact = false,
+  locale,
 }: {
   product: ShopProduct;
   onOpen: () => void;
   compact?: boolean;
+  locale: StoreLocale;
 }) {
   const cardCrop = product.imageCrop
     ? {
@@ -214,7 +215,7 @@ function ProductCard({
       className={`ix-shop-product-card${compact ? " ix-result-card" : ""}`}
       data-home-product-id={compact ? undefined : product.id}
       data-result-id={compact ? product.id : undefined}
-      aria-label={`Open ${product.title}`}
+      aria-label={`${shopCopy[locale].open} ${product.title}`}
       onClick={onOpen}
     >
       <div className="ix-category-art">
@@ -247,6 +248,7 @@ export default function IXITRIMobileShop({
   whatsappUrl = whatsappBusinessUrl,
   onBuy,
   onLikeChange,
+  engagementEnabled = false,
   language = "en",
   onLanguageChange,
 }: IXITRIMobileShopProps) {
@@ -256,9 +258,26 @@ export default function IXITRIMobileShop({
   const locale = parseStoreLocale(params.get("lang") ?? language);
   const ui = shopCopy[locale];
   const products = catalog ?? (featuredProduct ? [featuredProduct] : []);
-  const [liked, setLiked] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [status, setStatus] = useState("");
+  const engagement = useShopEngagement(profile.id, engagementEnabled);
+  const liked = engagement.state?.liked ?? false;
+  const counts = publicCounts(
+    engagement.state?.likes ?? profile.likes,
+    engagement.state?.visits ?? profile.views,
+  );
+  const faq = [
+    { question: ui.faqIncluded, answer: ui.faqIncludedAnswer },
+    { question: ui.faqCustom, answer: ui.faqCustomAnswer },
+    { question: ui.faqPromo, answer: ui.faqPromoAnswer },
+  ];
+  const productHeading =
+    products.length && products.every((p) => p.productType === "physical")
+      ? ui.physicalProducts
+      : products.some((p) => p.productType === "physical")
+        ? ui.allProducts
+        : ui.products;
+  const [feedback, setFeedback] = useState({ locale, message: "" });
+  const status = feedback.locale === locale ? feedback.message : "";
+  const setStatus = (message: string) => setFeedback({ locale, message });
   const [copied, setCopied] = useState(false);
   const [panel, setPanel] = useState<
     "help" | "language" | "catalog" | "product" | "showcase" | null
@@ -283,21 +302,6 @@ export default function IXITRIMobileShop({
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
-  const likeKey = `ixitri-like-${profile.id}`;
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      try {
-        setLiked(
-          (localStorage.getItem(likeKey) ??
-            localStorage.getItem(`ixitri-follow-${profile.id}`)) === "true",
-        );
-      } catch {
-        /* Likes are optional. */
-      }
-      setReady(true);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [likeKey, profile.id]);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
   useEffect(() => {
     if (!panel) return;
@@ -360,8 +364,7 @@ export default function IXITRIMobileShop({
   const displayedImage = gallery[Math.min(galleryIndex, gallery.length - 1)];
   const contactLink = whatsappLink(
     whatsappUrl,
-    request.trim() ||
-      `Hello ${profile.name}, I’d like help with a custom design.`,
+    request.trim() || `${ui.hello} ${profile.name}, ${ui.customHelp}`,
   );
   const panelTitle =
     panel === "help"
@@ -415,16 +418,17 @@ export default function IXITRIMobileShop({
       setStatus(`${ui.clipboard} ${featuredProduct.promoCode}.`);
     }
   }
-  function like() {
-    const next = !liked;
-    try {
-      localStorage.setItem(likeKey, String(next));
-      setLiked(next);
-      onLikeChange?.(next);
-      setStatus(next ? ui.saved : ui.removed);
-    } catch {
-      setStatus(ui.unavailable);
-    }
+  async function like(event: React.MouseEvent<HTMLButtonElement>) {
+    if (
+      !event.isTrusted ||
+      document.hidden ||
+      ("prerendering" in document && document.prerendering)
+    )
+      return;
+    if (await engagement.toggle()) {
+      onLikeChange?.(!liked);
+      setStatus(liked ? ui.removed : ui.saved);
+    } else setStatus(ui.unavailable);
   }
   const formatCount = (value: number | undefined) =>
     value === undefined
@@ -456,27 +460,20 @@ export default function IXITRIMobileShop({
       );
   }
   return (
-    <div
-      className="ixitri-mobile-app ix-shop"
-      lang={locale}
-      dir={locale === "ar" ? "rtl" : "ltr"}
-    >
+    <div className="ixitri-mobile-app ix-shop" lang={locale} dir={"ltr"}>
       <main
         className="ix-shop-shell"
-        aria-label="IXITRI creator shop"
+        aria-label={ui.creatorShop}
         data-profile-id={profile.id}
       >
         <a href="#ixitri-products" className="ix-skip">
-          Skip to products
+          {ui.skip}
         </a>
         <div className="ix-shop-hero">
           <div className="ix-profile-block">
             <header className="ix-shop-header">
               <span className="ix-shop-brand">{brandName}</span>
-              <nav
-                className="ix-desktop-navigation"
-                aria-label="Shop shortcuts"
-              >
+              <nav className="ix-desktop-navigation" aria-label={ui.shortcuts}>
                 <button type="button" onClick={() => open("help")}>
                   {ui.contact}
                 </button>
@@ -500,16 +497,16 @@ export default function IXITRIMobileShop({
               id="ixitri-creator"
               className="ix-profile"
               data-testid="creator-profile"
-              aria-label="Creator profile"
+              aria-label={ui.creatorProfile}
             >
-              <Avatar profile={profile} />
+              <Avatar profile={profile} locale={locale} />
               <div className="ix-profile-stats">
                 <p>
-                  <strong>{formatCount(profile.likes)}</strong>{" "}
+                  <strong>{formatCount(counts.likes)}</strong>{" "}
                   <span>{ui.likes}</span>
                 </p>
                 <p>
-                  <strong>{formatCount(profile.views)}</strong>{" "}
+                  <strong>{formatCount(counts.views)}</strong>{" "}
                   <span>{ui.views}</span>
                 </p>
               </div>
@@ -518,7 +515,7 @@ export default function IXITRIMobileShop({
                 {profile.verified && (
                   <BadgeCheck
                     className="ix-verified"
-                    aria-label="Verified creator"
+                    aria-label={ui.verified}
                     fill="currentColor"
                   />
                 )}
@@ -530,7 +527,7 @@ export default function IXITRIMobileShop({
                 <button
                   type="button"
                   className="ix-pill"
-                  disabled={!ready}
+                  disabled={!engagement.state?.canLike || engagement.pending}
                   aria-pressed={liked}
                   onClick={like}
                 >
@@ -554,12 +551,12 @@ export default function IXITRIMobileShop({
               className="ix-featured"
               data-testid="featured-product"
               data-product-id={featuredProduct.id}
-              aria-label="Featured product"
+              aria-label={ui.featured}
             >
               <button
                 type="button"
                 className="ix-featured-art"
-                aria-label={`View ${featuredProduct.title}`}
+                aria-label={`${ui.view} ${featuredProduct.title}`}
                 onClick={() => showProduct(featuredProduct)}
               >
                 <Artwork
@@ -585,7 +582,7 @@ export default function IXITRIMobileShop({
                     <span key={line}>{line.trim()}</span>
                   ))}
                 </p>
-                <Rating product={featuredProduct} />
+                <Rating product={featuredProduct} locale={locale} />
                 <button
                   type="button"
                   className="ix-pill ix-buy"
@@ -608,10 +605,7 @@ export default function IXITRIMobileShop({
               </div>
             </section>
           ) : (
-            <section
-              className="ix-featured ix-empty"
-              aria-label="Shop products"
-            >
+            <section className="ix-featured ix-empty" aria-label={ui.catalog}>
               <ShoppingBag />
               <h2>{ui.empty}</h2>
               <p>{ui.emptyNote}</p>
@@ -647,7 +641,7 @@ export default function IXITRIMobileShop({
                 <circle cx="10" cy="16" r="1.4" fill="white" stroke="none" />
                 <circle cx="22" cy="16" r="1.4" fill="white" stroke="none" />
               </svg>
-              <h2>{ui.products}</h2>
+              <h2>{productHeading}</h2>
             </div>
             <button type="button" className="ix-view-all" onClick={browse}>
               {ui.viewAll}
@@ -656,10 +650,11 @@ export default function IXITRIMobileShop({
           </div>
           <div
             className="ix-home-product-grid"
-            aria-label="Available shop products"
+            aria-label={ui.availableProducts}
           >
             {products.map((product) => (
               <ProductCard
+                locale={locale}
                 key={product.id}
                 product={product}
                 onOpen={() => showProduct(product)}
@@ -676,6 +671,7 @@ export default function IXITRIMobileShop({
             help: ui.help,
             products: ui.products,
             showcase: ui.showcase,
+            navigation: ui.navigation,
           }}
         />
         <p className="ix-status" role="status">
@@ -713,7 +709,6 @@ export default function IXITRIMobileShop({
                 <option value="en">English</option>
                 <option value="fr">Français</option>
                 <option value="es">Español</option>
-                <option value="ar">العربية</option>
               </select>
             </label>
           )}
@@ -722,7 +717,7 @@ export default function IXITRIMobileShop({
               <label className="ix-field">
                 {ui.request}
                 <textarea
-                  placeholder="A destination, an occasion, a style…"
+                  placeholder={ui.requestPlaceholder}
                   value={request}
                   onChange={(event) => setRequest(event.target.value)}
                 />
@@ -754,13 +749,11 @@ export default function IXITRIMobileShop({
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(
-                      `${brandName} custom design request for ${profile.name}: ${request}`,
+                      `${brandName} · ${ui.customRequest} · ${profile.name}: ${request}`,
                     );
-                    setStatus("Design request copied.");
+                    setStatus(ui.requestCopied);
                   } catch {
-                    setStatus(
-                      "Clipboard unavailable. Select your request text to copy it.",
-                    );
+                    setStatus(ui.requestCopyFailed);
                   }
                 }}
               >
@@ -807,13 +800,15 @@ export default function IXITRIMobileShop({
                 <label className="ix-field">
                   {ui.category}
                   <select
-                    aria-label="Filter by category"
+                    aria-label={ui.category}
                     value={category}
                     onChange={(event) => setCategory(event.target.value)}
                   >
                     <option value="all">{ui.all}</option>
                     {categories.map((item) => (
-                      <option key={item}>{item}</option>
+                      <option key={item} value={item}>
+                        {categoryLabel(item, locale)}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -821,13 +816,15 @@ export default function IXITRIMobileShop({
                   <label className="ix-field">
                     {ui.destination}
                     <select
-                      aria-label="Filter by destination"
+                      aria-label={ui.destination}
                       value={destination}
                       onChange={(event) => setDestination(event.target.value)}
                     >
                       <option value="all">{ui.allDestinations}</option>
                       {destinations.map((item) => (
-                        <option key={item}>{item}</option>
+                        <option key={item} value={item}>
+                          {categoryLabel(item, locale)}
+                        </option>
                       ))}
                     </select>
                   </label>
@@ -836,13 +833,15 @@ export default function IXITRIMobileShop({
                   <label className="ix-field">
                     {ui.travel}
                     <select
-                      aria-label="Filter by travel type"
+                      aria-label={ui.travel}
                       value={travelType}
                       onChange={(event) => setTravelType(event.target.value)}
                     >
                       <option value="all">{ui.allTravel}</option>
                       {travelTypes.map((item) => (
-                        <option key={item}>{item}</option>
+                        <option key={item} value={item}>
+                          {categoryLabel(item, locale)}
+                        </option>
                       ))}
                     </select>
                   </label>
@@ -863,6 +862,7 @@ export default function IXITRIMobileShop({
               <div className="ix-dialog-product-grid">
                 {results.map((product) => (
                   <ProductCard
+                    locale={locale}
                     key={product.id}
                     compact
                     product={product}
@@ -888,7 +888,7 @@ export default function IXITRIMobileShop({
                     <button
                       type="button"
                       key={`${image.src}-${index}`}
-                      aria-label={`Product image ${index + 1}`}
+                      aria-label={`${ui.productImage} ${index + 1}`}
                       aria-pressed={galleryIndex === index}
                       onClick={() => setGalleryIndex(index)}
                     >
@@ -903,7 +903,7 @@ export default function IXITRIMobileShop({
               )}
               <p>{selectedProduct.description}</p>
               <p>{selectedProduct.subtitle}</p>
-              <Rating product={selectedProduct} />
+              <Rating product={selectedProduct} locale={locale} />
               <button
                 type="button"
                 className="ix-pill ix-buy"

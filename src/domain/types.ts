@@ -1,5 +1,5 @@
 /** Phase 01 contracts only. Authorization and financial invariants need server enforcement. */
-export type Locale = "en" | "fr" | "ar";
+export type Locale = "en" | "fr" | "es";
 export type CurrencyCode = string; // Future validator: supported ISO 4217 codes.
 export interface Money {
   readonly amountMinor: number;

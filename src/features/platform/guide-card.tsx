@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import QRCode from "qrcode";
 import type { AdminGuide } from "@/features/admin/types";
 import type { CardDesign } from "./store";
 import { getGuideSharingPath } from "@/features/guides/store-links";
@@ -49,6 +48,7 @@ function makePdf(jpeg: string): Blob {
   return new Blob(chunks as BlobPart[], { type: "application/pdf" });
 }
 async function cardCanvas(guide: AdminGuide, design: CardDesign) {
+  const { default: QRCode } = await import("qrcode");
   const url = new URL(getGuideSharingPath(guide), location.origin).href;
   const qr = await QRCode.toDataURL(url, {
     width: 420,

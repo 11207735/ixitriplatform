@@ -66,12 +66,7 @@ test("guide navigation fills the viewport, describes core sections and restores 
     expect(editBox.y).toBe(supportBox.y);
     expect(editBox.x + editBox.width).toBeLessThan(supportBox.x);
     expect((await profile.boundingBox())!.height).toBeLessThan(230);
-    const supportUrl = new URL((await support.getAttribute("href"))!);
-    expect(supportUrl.origin + supportUrl.pathname).toBe(
-      "https://wa.me/212720192937",
-    );
-    expect(supportUrl.searchParams.get("text")).toContain("Hi IXITRI Support");
-    await expect(support).toHaveAttribute("target", "_blank");
+    await expect(support).toHaveAttribute("href", "/guide/messages");
     await expect(
       drawer.getByRole("link", { name: "Overview", exact: true }),
     ).toHaveAttribute("aria-current", "page");

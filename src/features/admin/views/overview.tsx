@@ -14,6 +14,7 @@ import { useState } from "react";
 import { GuideApplicationsView } from "./applications";
 import { monthlyPayoutDate } from "@/features/platform/payout-schedule";
 import { useAdmin } from "../admin-context";
+import { useAdminTraffic } from "../use-admin-traffic";
 import { usePlatform } from "@/features/platform/store";
 import {
   periodSales,
@@ -31,7 +32,8 @@ import { formatMoney } from "@/lib/format";
 import { ProductCover } from "../components/product-cover";
 import { SaleConfirmationTotals } from "./confirm-sales";
 export function Overview() {
-  const { days, products, notify } = useAdmin();
+  const { days, products, notify, shared } = useAdmin();
+  const traffic = useAdminTraffic(shared);
   const state = usePlatform();
   const sales = periodSales(state, days);
   const [query, setQuery] = useState("");
@@ -41,14 +43,24 @@ export function Overview() {
       <div className="ad-kpi-grid">
         <StatCard
           label="TOTAL REFERRAL VISITS"
-          value="—"
-          detail="No tracking data available"
+          value={(
+            traffic?.visits ??
+            state.guides.reduce((total, guide) => total + guide.visits, 0)
+          ).toLocaleString("en")}
+          detail={
+            traffic ? "Recorded customer visits" : "No tracking data available"
+          }
           icon={ScanLine}
         />
         <StatCard
           label="ETSY OUTBOUND CLICKS"
-          value="—"
-          detail="No tracking data available"
+          value={(
+            traffic?.clicks ??
+            state.guides.reduce((total, guide) => total + guide.clicks, 0)
+          ).toLocaleString("en")}
+          detail={
+            traffic ? "Recorded Etsy clicks" : "No tracking data available"
+          }
           icon={MousePointer2}
         />
         <StatCard

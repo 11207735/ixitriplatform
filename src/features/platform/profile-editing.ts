@@ -13,11 +13,28 @@ export function saveGuideShopProfile(
     typeof input !== "object" ||
     Array.isArray(input) ||
     Object.keys(input).some(
-      (key) => !["shopName", "profileImage"].includes(key),
+      (key) => !["shopName", "profileImage", "bios"].includes(key),
     )
   )
-    throw new Error("Only shop name and profile photo can be changed here.");
-  const { shopName, profileImage } = input as Record<string, unknown>;
+    throw new Error(
+      "Only shop name, profile photo and shop descriptions can be changed here.",
+    );
+  const { shopName, profileImage, bios } = input as Record<string, unknown>;
+  if (
+    bios !== undefined &&
+    (!bios ||
+      typeof bios !== "object" ||
+      Array.isArray(bios) ||
+      Object.entries(bios).some(
+        ([key, value]) =>
+          !["EN", "FR", "ES"].includes(key) ||
+          typeof value !== "string" ||
+          value.length > 500,
+      ))
+  )
+    throw new Error(
+      "Shop descriptions must use EN, FR or ES and be 500 characters or fewer.",
+    );
   if (typeof shopName !== "string" || shopName.length > 100)
     throw new Error("Shop name must be 100 characters or fewer.");
   if (
@@ -31,6 +48,7 @@ export function saveGuideShopProfile(
     (guide) => ({
       ...guide,
       shopName: shopName.trim() || undefined,
+      ...(bios === undefined ? {} : { bios: bios as AdminGuide["bios"] }),
       profileImage: profileImage || undefined,
       shopUpdatedAt: new Date().toISOString(),
     }),

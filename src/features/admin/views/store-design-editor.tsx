@@ -210,6 +210,27 @@ export function StoreDesignEditor() {
                   maxLength={50}
                 />
               </Field>
+              {(["EN", "FR", "ES"] as const).map((language) => (
+                <Field
+                  key={language}
+                  label={`Shared guide description (${language})`}
+                  hint="Missing translations keep your original description. Leave all descriptions empty to use the translated default."
+                >
+                  <textarea
+                    value={design?.profileSubtitles?.[language] ?? ""}
+                    onChange={(event) =>
+                      change({
+                        profileSubtitles: {
+                          ...design?.profileSubtitles,
+                          [language]: event.target.value,
+                        },
+                      })
+                    }
+                    maxLength={500}
+                    rows={3}
+                  />
+                </Field>
+              ))}
             </div>
             <Field
               label="Shared guide image path or URL"

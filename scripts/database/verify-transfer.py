@@ -32,10 +32,13 @@ with closing(sqlite3.connect(source_path.as_uri() + '?mode=ro', uri=True)) as so
     imported = snapshot(target)
     if original != imported:
         raise ValueError('Platform revision or exact JSON changed during import')
-    tables = ['guide_credentials', 'guide_password_resets', 'guide_login_limits', 'login_limits']
+    traffic_tables = ['guide_traffic', 'guide_traffic_receipts', 'guide_likes', 'guide_like_totals']
+    tables = ['guide_credentials', 'guide_password_resets', 'guide_login_limits', 'login_limits', *traffic_tables]
     for table in tables:
-        if source.execute('SELECT * FROM ' + table + ' ORDER BY 1').fetchall() != target.execute('SELECT * FROM ' + table + ' ORDER BY 1').fetchall():
+        exists = source.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", [table]).fetchone()
+        rows = source.execute('SELECT * FROM ' + table + ' ORDER BY 1,2').fetchall() if exists or table not in traffic_tables else []
+        if rows != target.execute('SELECT * FROM ' + table + ' ORDER BY 1,2').fetchall():
             raise ValueError('Source rows changed: ' + table)
     if target.execute('PRAGMA integrity_check').fetchone()[0] != 'ok' or target.execute('PRAGMA foreign_key_check').fetchall():
         raise ValueError('Imported integrity check failed')
-    print(json.dumps({'verified': True, 'revision': imported[0], 'state_sha256': hashlib.sha256(imported[1].encode()).hexdigest(), 'exact_platform_match': True, 'exact_authentication_tables_match': True, 'integrity': 'ok'}, indent=2))
+    print(json.dumps({'verified': True, 'revision': imported[0], 'state_sha256': hashlib.sha256(imported[1].encode()).hexdigest(), 'exact_platform_match': True, 'exact_authentication_tables_match': True, 'exact_traffic_tables_match': True, 'integrity': 'ok'}, indent=2))

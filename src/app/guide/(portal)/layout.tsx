@@ -1,7 +1,7 @@
-import { GuideShell } from "@/features/guides/components/guide-shell";
+import { GuidePortal } from "@/features/guides/components/guide-portal";
 import { sharedStorageEnabled } from "@/features/platform/server-database";
-import { getPrivateGuideSnapshot } from "@/features/guides/shared-server";
-import { SharedGuideProvider } from "@/features/platform/guide-context";
+import { currentGuideId } from "@/features/guides/server-access";
+import { isAdminAuthenticated } from "@/features/platform/admin-auth";
 import { redirect } from "next/navigation";
 export const dynamic = "force-dynamic";
 export default async function PortalLayout({
@@ -10,13 +10,11 @@ export default async function PortalLayout({
   children: React.ReactNode;
 }) {
   if (sharedStorageEnabled()) {
-    const snapshot = await getPrivateGuideSnapshot();
-    if (!snapshot) redirect("/guide/login?reason=session");
-    return (
-      <SharedGuideProvider initial={snapshot}>
-        <GuideShell>{children}</GuideShell>
-      </SharedGuideProvider>
-    );
+    // Validate the credential on every request. Approval and private data remain
+    // enforced by /api/guide/workspace; never serialize the catalog into RSC.
+    if (!(await currentGuideId()) && !(await isAdminAuthenticated()))
+      redirect("/guide/login?reason=session");
+    return <GuidePortal>{children}</GuidePortal>;
   }
   redirect("/guide/login?reason=session");
 }

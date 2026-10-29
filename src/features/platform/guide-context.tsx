@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import type { PlatformState } from "./store";
+import { GuideMetricsProvider } from "./guide-metrics";
 export const GuidePlatformContext = createContext<PlatformState | null>(null);
 export function useSharedGuideMode() {
   return useContext(GuidePlatformContext) !== null;
@@ -20,7 +21,7 @@ export function SharedGuideProvider({
   initial: { revision: number; state: PlatformState };
   children: ReactNode;
 }) {
-  const router = useRouter();
+  const { replace } = useRouter();
   const [state, setState] = useState(initial.state);
   const [error, setError] = useState("");
   const [locked, setLocked] = useState(false);
@@ -30,10 +31,12 @@ export function SharedGuideProvider({
     let refreshRequested = false;
     let revision = initial.revision;
     const controller = new AbortController();
-    async function refresh() {
+    async function refresh(invalidated = false) {
       if (document.hidden || cancelled) return;
       if (loading) {
-        refreshRequested = true;
+        // Mutations must be rechecked after an in-flight read. Simultaneous
+        // focus/visibility events already share that read.
+        refreshRequested ||= invalidated;
         return;
       }
       loading = true;
@@ -48,7 +51,7 @@ export function SharedGuideProvider({
         if (cancelled) return;
         if (response.status === 401) {
           setLocked(true);
-          router.replace("/guide/login?reason=session");
+          replace("/guide/login?reason=session");
           return;
         }
         if (response.status !== 304) {
@@ -73,12 +76,16 @@ export function SharedGuideProvider({
         }
       }
     }
+    let lastResume = 0;
     const resume = () => {
+      if (document.hidden || Date.now() - lastResume < 1000) return;
+      lastResume = Date.now();
       void refresh();
     };
+    const invalidate = () => void refresh(true);
     const timer = setInterval(resume, 10 * 60 * 60 * 1000);
     window.addEventListener("focus", resume);
-    window.addEventListener("ixitri-guide-refresh", resume);
+    window.addEventListener("ixitri-guide-refresh", invalidate);
     window.addEventListener("online", resume);
     document.addEventListener("visibilitychange", resume);
     return () => {
@@ -86,11 +93,11 @@ export function SharedGuideProvider({
       controller.abort();
       clearInterval(timer);
       window.removeEventListener("focus", resume);
-      window.removeEventListener("ixitri-guide-refresh", resume);
+      window.removeEventListener("ixitri-guide-refresh", invalidate);
       window.removeEventListener("online", resume);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [initial.revision, initial.state.selectedGuide, router]);
+  }, [initial.revision, initial.state.selectedGuide, replace]);
   if (locked)
     return (
       <main className="gd-container">
@@ -99,7 +106,9 @@ export function SharedGuideProvider({
           Your session ended. Enter your account password to continue. Guide
           sessions last 24 hours.
         </p>
-        <Link href="/guide/login">Sign in</Link>
+        <Link prefetch={false} href="/guide/login">
+          Sign in
+        </Link>
       </main>
     );
   return (
@@ -109,7 +118,9 @@ export function SharedGuideProvider({
           {error}
         </p>
       )}
-      {children}
+      <GuideMetricsProvider guideId={state.selectedGuide}>
+        {children}
+      </GuideMetricsProvider>
     </GuidePlatformContext.Provider>
   );
 }

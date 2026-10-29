@@ -108,7 +108,11 @@ export function GuideSharing() {
             <Download size={17} />
             Download QR as PNG
           </button>
-          <Link className="gd-text-link" href={getGuideSharingPath(guide)}>
+          <Link
+            prefetch={false}
+            className="gd-text-link"
+            href={getGuideSharingPath(guide)}
+          >
             Open my store <ArrowUpRight size={17} />
           </Link>
           {message && <p role="status">{message}</p>}

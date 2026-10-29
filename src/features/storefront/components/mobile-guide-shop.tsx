@@ -77,25 +77,6 @@ const messages = {
     sample: "Nota de muestra",
     storage: "Almacenamiento no disponible.",
   },
-  ar: {
-    followers: "المتابعون",
-    reviews: "التقييمات",
-    follow: "متابعة",
-    following: "متابَع",
-    about: "عن IXITRI",
-    home: "ملف الدليل",
-    product: "المنتج",
-    close: "إغلاق",
-    title: "ألبوم ذكريات المغرب",
-    places: "مراكش وصحراء أغفاي",
-    code: "ذكريات المغرب لتبقى معك.",
-    codeNote: "الرمز الترويجي لدليلك",
-    view: "عرض",
-    saved: "تم حفظ المتابعة على هذا الجهاز.",
-    removed: "تم إلغاء المتابعة على هذا الجهاز.",
-    sample: "تقييم توضيحي",
-    storage: "التخزين غير متاح.",
-  },
 };
 
 export function MobileGuideShop({
@@ -159,7 +140,6 @@ export function MobileGuideShop({
               <option value="en">EN</option>
               <option value="fr">FR</option>
               <option value="es">ES</option>
-              <option value="ar">AR</option>
             </select>
           </label>
         </div>

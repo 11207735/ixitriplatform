@@ -92,7 +92,7 @@ export function ProductForm({
       uploadedImage || value("imageSource") || `/admin/covers/${cover}.svg`;
     if (etsyUrl && !validateEtsyListingUrl(etsyUrl, listing || null))
       nextErrors.push(
-        "Use an HTTPS Etsy listing URL with a matching optional numeric listing ID. Query parameters, fragments and credentials are not allowed.",
+        "Use an HTTPS Etsy listing URL with a matching optional numeric listing ID. Credentials and custom ports are not allowed.",
       );
     if (listing && !/^\d{1,30}$/.test(listing))
       nextErrors.push("Optional Etsy listing ID must contain only digits.");
@@ -227,10 +227,7 @@ export function ProductForm({
               !!entry && entry.src !== imageSource,
           ),
         ],
-        translations:
-          product?.title === title && product.description === description
-            ? product.translations
-            : undefined,
+        translations: product?.translations,
         createdAt: product?.createdAt ?? new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         title,
@@ -461,7 +458,7 @@ export function ProductForm({
         <div className="ad-form-grid">
           <Field
             label="Etsy listing URL"
-            hint="Optional until a real Etsy listing is supplied. Saving a URL never approves it for public redirects."
+            hint="A valid HTTPS Etsy listing URL enables this product’s Etsy button in guide shops."
           >
             <input
               type="url"

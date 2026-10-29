@@ -117,6 +117,17 @@ export function CollectionForm({
       owner,
       title,
       description,
+      translations: Object.fromEntries(
+        (["EN", "FR", "ES"] as const).flatMap((language) => {
+          const title = String(data.get(`title${language}`) ?? "").trim();
+          const description = String(
+            data.get(`description${language}`) ?? "",
+          ).trim();
+          return title || description
+            ? [[language, { title, description }]]
+            : [];
+        }),
+      ),
       image,
       productIds: selected.filter((id) =>
         products.some((product) => product.id === id),
@@ -178,6 +189,30 @@ export function CollectionForm({
           value={image}
           onChange={setImage}
         />
+        {(["EN", "FR", "ES"] as const).map((language) => (
+          <div className="ad-form-grid" key={language}>
+            <Field
+              label={`Collection title (${language})`}
+              hint="Optional. Missing translations keep the original text."
+            >
+              <input
+                name={`title${language}`}
+                maxLength={120}
+                defaultValue={collection?.translations?.[language]?.title ?? ""}
+              />
+            </Field>
+            <Field label={`Collection description (${language})`}>
+              <textarea
+                name={`description${language}`}
+                maxLength={2000}
+                rows={3}
+                defaultValue={
+                  collection?.translations?.[language]?.description ?? ""
+                }
+              />
+            </Field>
+          </div>
+        ))}
         <fieldset className="ad-fieldset ad-shop-product-picker">
           <legend>Products in this collection</legend>
           {products.length ? (

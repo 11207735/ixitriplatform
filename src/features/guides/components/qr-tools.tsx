@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import QRCode from "qrcode";
 import { Copy, Download, Share2, Printer, ArrowUpRight } from "lucide-react";
 import type { AdminGuide } from "@/features/admin/types";
 import {
@@ -23,14 +22,21 @@ export function useReferralQr(
   useEffect(() => {
     let canceled = false;
     const url = new URL(path, window.location.origin).href;
-    QRCode.toDataURL(url, {
-      width: 512,
-      margin: 4,
-      errorCorrectionLevel: "M",
-      color: { dark: "#143e32", light: "#ffffff" },
-    })
+    // Load the encoder only in the browser, when a QR is actually requested.
+    import("qrcode")
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(url, {
+          width: 512,
+          margin: 4,
+          errorCorrectionLevel: "M",
+          color: { dark: "#143e32", light: "#ffffff" },
+        }),
+      )
       .then((image) => {
-        if (!canceled) setQr({ code, path, url, image });
+        if (!canceled) {
+          setQr({ code, path, url, image });
+          setError("");
+        }
       })
       .catch(() => {
         if (!canceled)
@@ -293,7 +299,7 @@ export function QrTools({
       </p>
       {qr && !compact && (
         <>
-          <Link href={storePath} className="pk-text-link">
+          <Link prefetch={false} href={storePath} className="pk-text-link">
             {storeMode ? "Open My Store" : "Open the tourist landing preview"}{" "}
             <ArrowUpRight size={15} />
           </Link>

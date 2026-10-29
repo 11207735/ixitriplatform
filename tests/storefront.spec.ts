@@ -135,7 +135,7 @@ test("promo copy and My Store entry points use the assigned demo guide code", as
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/r/GUIDE_ABDE?lang=en");
   await page
-    .getByRole("button", { name: "Copy Code Promo", exact: true })
+    .getByRole("button", { name: "Copy promo code", exact: true })
     .click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "GUIDE_ABDE",
@@ -271,12 +271,15 @@ test("listing identity and discount guards require approved authentic evidence a
   const valid = "https://www.etsy.com/listing/123456789/test-listing";
   expect(validateEtsyListingUrl(valid, "123456789")).toBe(valid);
   for (const url of [
+    `${valid}?ref=shop_home_active_1&click_key=test%2Bkey#details`,
+    "https://www.etsy.com/fr/listing/123456789/test-listing?ref=share",
+  ])
+    expect(validateEtsyListingUrl(url, "123456789")).toBe(url);
+  for (const url of [
     "http://www.etsy.com/listing/123456789/test",
     "https://etsy.com.evil.example/listing/123456789/test",
     "https://evil.example@www.etsy.com/listing/123456789/test",
     "https://www.etsy.com:444/listing/123456789/test",
-    "https://www.etsy.com/listing/123456789/test?redirect=https://evil.example",
-    "https://www.etsy.com/listing/123456789/test#link",
     "javascript:alert(1)",
   ])
     expect(validateEtsyListingUrl(url)).toBeNull();

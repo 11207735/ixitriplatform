@@ -209,6 +209,104 @@ export function platformDatabase(database: SqlDatabase) {
   async function clearAttempts(key: string) {
     await statement("DELETE FROM guide_login_limits WHERE key=?", key).run();
   }
+  async function traffic(guideId: string) {
+    const row = await first<{ visits: number; clicks: number }>(
+      "SELECT visits, clicks FROM guide_traffic WHERE guide_id=?",
+      guideId,
+    );
+    return {
+      visits: Number(row?.visits ?? 0),
+      clicks: Number(row?.clicks ?? 0),
+    };
+  }
+  async function trafficTotals() {
+    const row = await first<{ visits: number; clicks: number }>(
+      "SELECT COALESCE(SUM(visits),0) AS visits, COALESCE(SUM(clicks),0) AS clicks FROM guide_traffic",
+    );
+    return {
+      visits: Number(row?.visits ?? 0),
+      clicks: Number(row?.clicks ?? 0),
+    };
+  }
+  async function recordTraffic(
+    guideId: string,
+    kind: "visit" | "click",
+    eventId: string,
+    expectedRevision: number,
+  ) {
+    const now = Date.now();
+    // One atomic batch: retries cannot double count, and snapshot saves cannot
+    // overwrite traffic. The revision guard rechecks the authorization view.
+    const results = await database.batch([
+      statement("DELETE FROM guide_traffic_receipts WHERE expires_at<=?", now),
+      statement(
+        `INSERT OR IGNORE INTO guide_traffic_receipts(event_id, expires_at)
+         SELECT ?, ? WHERE EXISTS(SELECT 1 FROM platform WHERE id=1 AND revision=?)`,
+        eventId,
+        now + 86_400_000,
+        expectedRevision,
+      ),
+      statement(
+        `INSERT INTO guide_traffic(guide_id, visits, clicks)
+         SELECT ?, ?, ? WHERE changes()=1
+         ON CONFLICT(guide_id) DO UPDATE SET
+           visits=visits+excluded.visits, clicks=clicks+excluded.clicks`,
+        guideId,
+        kind === "visit" ? 1 : 0,
+        kind === "click" ? 1 : 0,
+      ),
+    ]);
+    return (
+      results[1].meta.changes === 1 || (await revision()) === expectedRevision
+    );
+  }
+  async function likes(guideId: string, visitorId: string) {
+    const row = await first<{ likes: number; liked: number }>(
+      `SELECT COALESCE((SELECT likes FROM guide_like_totals WHERE guide_id=?),0) AS likes,
+       EXISTS(SELECT 1 FROM guide_likes WHERE guide_id=? AND visitor_id=?) AS liked`,
+      guideId,
+      guideId,
+      visitorId,
+    );
+    return { likes: Number(row?.likes ?? 0), liked: !!row?.liked };
+  }
+  async function setLike(
+    guideId: string,
+    visitorId: string,
+    liked: boolean,
+    expectedRevision: number,
+  ) {
+    // Desired-state writes are idempotent, including concurrent duplicate clicks.
+    // The receipt mutation and aggregate update share one atomic D1 transaction.
+    const mutation = liked
+      ? statement(
+          `INSERT OR IGNORE INTO guide_likes(guide_id, visitor_id, created_at)
+          SELECT ?, ?, ? WHERE EXISTS(SELECT 1 FROM platform WHERE id=1 AND revision=?)`,
+          guideId,
+          visitorId,
+          Date.now(),
+          expectedRevision,
+        )
+      : statement(
+          `DELETE FROM guide_likes WHERE guide_id=? AND visitor_id=?
+          AND EXISTS(SELECT 1 FROM platform WHERE id=1 AND revision=?)`,
+          guideId,
+          visitorId,
+          expectedRevision,
+        );
+    await database.batch([
+      mutation,
+      statement(
+        `INSERT INTO guide_like_totals(guide_id, likes)
+        SELECT ?, ? WHERE changes()=1
+        ON CONFLICT(guide_id) DO UPDATE SET likes=MAX(0, likes+?)`,
+        guideId,
+        liked ? 1 : 0,
+        liked ? 1 : -1,
+      ),
+    ]);
+    return (await revision()) === expectedRevision;
+  }
   return {
     read,
     revision,
@@ -222,5 +320,10 @@ export function platformDatabase(database: SqlDatabase) {
     recordFailure,
     guideAllowed,
     clearAttempts,
+    traffic,
+    trafficTotals,
+    recordTraffic,
+    likes,
+    setLike,
   };
 }

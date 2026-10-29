@@ -255,6 +255,7 @@ export function GuideCatalog() {
           </PlatformNotice>
           {selected.product.status === "active" && storePath && (
             <Link
+              prefetch={false}
               className="pk-button pk-primary"
               href={`${storePath}?${selected.product.localOnly ? "previewProduct" : "product"}=${selected.product.id}`}
             >

@@ -23,9 +23,16 @@ export function ShopProfileEditor({ guide }: { guide: AdminGuide }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    const data = new FormData(event.currentTarget);
     const input = {
-      shopName: String(new FormData(event.currentTarget).get("shopName") ?? ""),
+      shopName: String(data.get("shopName") ?? ""),
       profileImage: photo,
+      bios: Object.fromEntries(
+        ["EN", "FR", "ES"].map((language) => [
+          language,
+          String(data.get(`bio${language}`) ?? "").trim(),
+        ]),
+      ),
     };
     setBusy(true);
     setError("");
@@ -88,6 +95,20 @@ export function ShopProfileEditor({ guide }: { guide: AdminGuide }) {
             onChange={setPhoto}
             hint="PNG, JPEG or WebP, up to 10 MB. Save to update your profile and shop."
           />
+          {(["EN", "FR", "ES"] as const).map((language) => (
+            <PartnerField
+              key={language}
+              label={`Shop description (${language})`}
+              hint="Leave empty for the translated default. If only English is saved, it remains visible until you add a translation."
+            >
+              <textarea
+                name={`bio${language}`}
+                maxLength={500}
+                rows={3}
+                defaultValue={guide.bios?.[language] ?? ""}
+              />
+            </PartnerField>
+          ))}
           <div className="pk-form-actions">
             <button type="submit" className="pk-button pk-primary">
               {busy ? "Saving…" : "Save shop profile"}

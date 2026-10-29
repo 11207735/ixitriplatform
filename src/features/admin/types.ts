@@ -10,6 +10,7 @@ export interface AdminGuide {
   id: string;
   name: string;
   shopName?: string;
+  bios?: Partial<Record<CatalogLanguage, string>>;
   profileImage?: string;
   shopUpdatedAt?: string;
   email: string;

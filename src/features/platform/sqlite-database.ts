@@ -25,6 +25,12 @@ export function openSqliteDatabase(path: string, seed: string): SqlDatabase {
       database.exec(
         readFileSync(resolve("migrations/0002_chunked_snapshots.sql"), "utf8"),
       );
+    database.exec(
+      readFileSync(resolve("migrations/0003_guide_traffic.sql"), "utf8"),
+    );
+    database.exec(
+      readFileSync(resolve("migrations/0004_guide_likes.sql"), "utf8"),
+    );
     database
       .prepare(
         "INSERT OR IGNORE INTO platform(id, revision, state) VALUES(1, 1, ?)",

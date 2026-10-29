@@ -11,7 +11,12 @@ export function ShopNavigation({
   onHelp: () => void;
   onProducts: () => void;
   onShowcase: () => void;
-  labels: { help: string; products: string; showcase: string };
+  labels: {
+    help: string;
+    products: string;
+    showcase: string;
+    navigation: string;
+  };
 }) {
   const dock = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -36,7 +41,7 @@ export function ShopNavigation({
     };
   }, []);
   return (
-    <nav ref={dock} className="ix-mobile-dock" aria-label="Shop navigation">
+    <nav ref={dock} className="ix-mobile-dock" aria-label={labels.navigation}>
       <button type="button" onClick={onHelp} aria-label={labels.help}>
         <Mail />
       </button>

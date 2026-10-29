@@ -5,11 +5,12 @@ import type {
   CatalogLanguage,
   ProductTranslation,
 } from "@/features/products/catalog";
-export type StoreLocale = "en" | "fr" | "es" | "ar";
+export type StoreLocale = "en" | "fr" | "es";
 export type StoreLanguageFilter = StoreLocale | "all";
 /** Public projection: no private identity, payout details, commissions or policy fields. */
 export interface StorefrontGuide {
   bio?: string;
+  bios?: Partial<Record<CatalogLanguage, string>>;
   likeCount?: number;
   viewCount?: number;
   profileImage?: CatalogImage;

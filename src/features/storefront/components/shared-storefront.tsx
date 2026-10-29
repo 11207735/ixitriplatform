@@ -1,13 +1,26 @@
 "use client";
+import { useSearchParams } from "next/navigation";
+import { parseStoreLocale } from "../rules";
+import { shopCopy } from "../shop-copy";
 import { useEffect, useState } from "react";
 import type { SharedStorefrontSnapshot } from "../shared-contract";
 import { GuideStorefront } from "./storefront";
+import { useShopVisit } from "./shop-visit";
 
 export function SharedStorefront({
   initial,
 }: {
   initial: SharedStorefrontSnapshot;
 }) {
+  const params = useSearchParams();
+  const ui =
+    shopCopy[
+      parseStoreLocale(
+        params.get("lang") ?? undefined,
+        initial.guide.preferredLanguage,
+      )
+    ];
+  useShopVisit(initial.guide.referralCode, initial.guide.status === "approved");
   const [snapshot, setSnapshot] = useState<SharedStorefrontSnapshot | null>(
     initial,
   );
@@ -70,14 +83,14 @@ export function SharedStorefront({
   if (!snapshot)
     return (
       <main className="sf-container sf-empty">
-        <h1>This guide shop is no longer available.</h1>
+        <h1>{ui.shopUnavailable}</h1>
       </main>
     );
   return (
     <>
       {offline && (
         <p className="ix-shop-connection" role="status">
-          You’re offline. Showing the last available shop details.
+          {ui.offline}
         </p>
       )}
       <GuideStorefront
