@@ -3,7 +3,6 @@ import {
   createHmac,
   randomBytes,
   timingSafeEqual,
-  scryptSync,
 } from "node:crypto";
 import { cookies } from "next/headers";
 
@@ -18,12 +17,17 @@ export function adminAuthConfigured() {
     secret().length >= 32
   );
 }
+function adminPasswordDigest(value: string) {
+  return createHmac("sha256", secret())
+    .update("ixitri-admin-password-v1:")
+    .update(value)
+    .digest();
+}
 export function validAdminPassword(password: string) {
   if (!adminAuthConfigured() || password.length > 1024) return false;
-  const salt = secret();
   return timingSafeEqual(
-    scryptSync(password, salt, 32),
-    scryptSync(process.env.IXITRI_ADMIN_PASSWORD!, salt, 32),
+    adminPasswordDigest(password),
+    adminPasswordDigest(process.env.IXITRI_ADMIN_PASSWORD!),
   );
 }
 export function createAdminSession() {

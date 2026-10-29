@@ -31,6 +31,7 @@ with closing(sqlite3.connect(source.as_uri() + '?mode=ro', uri=True)) as origina
             raise RuntimeError('Backup integrity check failed')
         counts = {name: backup.execute('SELECT count(*) FROM "' + name.replace('"', '""') + '"').fetchone()[0]
                   for name, in backup.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
+os.chmod(target, 0o600)
 manifest = {'backup': str(target), 'source': str(source), 'sha256': hashlib.sha256(target.read_bytes()).hexdigest(), 'tables': counts, 'integrity': 'ok'}
 with target.with_suffix('.manifest.json').open('x') as file:
     file.write(json.dumps(manifest, indent=2) + '\n')

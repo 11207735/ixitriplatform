@@ -48,7 +48,10 @@ test("conditional reads preserve revisions, authenticate every request, and isol
         const result = await client.get(path, {
           headers: { "If-None-Match": etag },
         });
-        expect(result.status()).toBe(304);
+        expect(
+          result.status(),
+          `${path}: sent ETag ${etag}, received ETag ${result.headers().etag ?? "(none)"}`,
+        ).toBe(304);
         expect(await result.body()).toHaveLength(0);
         expect(result.headers()["cache-control"]).toBe("no-store");
       }

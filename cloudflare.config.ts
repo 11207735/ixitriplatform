@@ -22,6 +22,7 @@ export default defineConfig({
       // IXITRI Cloudflare D1 database
       DB: bindings.d1({
         name: "ixitri-platform-test",
+        id: "9174fde6-7cc5-4bb2-a643-b9912facae5b",
         dev: { remote: false },
       }),
     },
