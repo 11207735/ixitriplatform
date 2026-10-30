@@ -1,3 +1,16 @@
+/** Preview documents remain untracked even without an authenticated cookie. */
+export function previewTraffic(request: Request) {
+  try {
+    const source = new URL(request.headers.get("referer") ?? "");
+    return (
+      source.host === request.headers.get("host") &&
+      source.pathname.startsWith("/preview/")
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** Exclude speculative requests, RSC reads, link scanners and known crawlers. */
 export function speculativeTraffic(request: Request) {
   return (

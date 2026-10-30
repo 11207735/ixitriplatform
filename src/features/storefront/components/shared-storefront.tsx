@@ -1,5 +1,5 @@
 "use client";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { parseStoreLocale } from "../rules";
 import { shopCopy } from "../shop-copy";
 import { useEffect, useState } from "react";
@@ -9,41 +9,52 @@ import { useShopVisit } from "./shop-visit";
 
 export function SharedStorefront({
   initial,
+  referralCode = initial?.guide.referralCode ?? "",
+  preferredLanguage = initial?.guide.preferredLanguage,
 }: {
-  initial: SharedStorefrontSnapshot;
+  initial?: SharedStorefrontSnapshot;
+  referralCode?: string;
+  preferredLanguage?: string;
 }) {
   const params = useSearchParams();
+  const pathname = usePathname();
   const ui =
     shopCopy[
-      parseStoreLocale(
-        params.get("lang") ?? undefined,
-        initial.guide.preferredLanguage,
-      )
+      parseStoreLocale(params.get("lang") ?? undefined, preferredLanguage)
     ];
-  useShopVisit(initial.guide.referralCode, initial.guide.status === "approved");
-  const [snapshot, setSnapshot] = useState<SharedStorefrontSnapshot | null>(
-    initial,
+  const [snapshot, setSnapshot] = useState<
+    SharedStorefrontSnapshot | null | undefined
+  >(initial);
+  // The document receipt is independent of catalog refreshes and dashboard polling.
+  useShopVisit(
+    referralCode,
+    pathname.startsWith("/r/") && snapshot?.guide.status === "approved",
   );
   const [offline, setOffline] = useState(false);
+  const initialRevision = initial?.revision;
   useEffect(() => {
     let cancelled = false;
     let inFlight = false;
-    let etag = `"shop-${initial.revision}"`;
+    let bootstrapped = initialRevision !== undefined;
+    let etag = initialRevision === undefined ? "" : `"shop-${initialRevision}"`;
     const abort = new AbortController();
     async function refresh() {
-      if (inFlight || document.hidden) return;
+      // Fetch the initial document's catalog even in a hidden tab. Only ongoing
+      // polling pauses; visit recording separately waits for visible activation.
+      if (inFlight || (bootstrapped && document.hidden)) return;
       inFlight = true;
       try {
         const response = await fetch(
-          `/api/storefront/${encodeURIComponent(initial.guide.referralCode)}`,
+          `/api/storefront/${encodeURIComponent(referralCode)}`,
           {
             cache: "no-store",
-            headers: { "If-None-Match": etag },
+            headers: etag ? { "If-None-Match": etag } : {},
             signal: abort.signal,
           },
         );
         if (cancelled) return;
         if (response.status === 404) {
+          bootstrapped = true;
           setSnapshot(null);
           return;
         }
@@ -54,6 +65,7 @@ export function SharedStorefront({
           setSnapshot(next);
           etag = response.headers.get("etag") ?? "";
         }
+        bootstrapped = true;
         setOffline(false);
       } catch {
         if (!cancelled) setOffline(true);
@@ -79,8 +91,14 @@ export function SharedStorefront({
       window.removeEventListener("online", resume);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [initial.guide.referralCode, initial.revision]);
-  if (!snapshot)
+  }, [referralCode, initialRevision]);
+  if (snapshot === undefined)
+    return (
+      <main className="sf-container sf-empty" role="status">
+        <p>{offline ? ui.offline : ui.loading}</p>
+      </main>
+    );
+  if (snapshot === null)
     return (
       <main className="sf-container sf-empty">
         <h1>{ui.shopUnavailable}</h1>

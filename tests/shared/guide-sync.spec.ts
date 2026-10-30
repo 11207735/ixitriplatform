@@ -187,7 +187,7 @@ test("an Admin form updates an open product preview on a separate phone browser"
           .evaluate((element: HTMLVideoElement) => element.currentTime),
       )
       .toBeGreaterThan(0.2);
-    await shop.screenshot({ path: "docs/previews/guide-fullscreen-reel.png" });
+    await shop.screenshot({ path: "test-results/guide-fullscreen-reel.png" });
     const fresh = await browser.newContext({ baseURL: origin });
     try {
       const loaded = await fresh.newPage();

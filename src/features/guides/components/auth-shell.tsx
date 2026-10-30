@@ -19,14 +19,18 @@ export function GuideAuthShell({
       <div className="gd-container gd-auth-container">
         <header className="gd-header gd-auth-header">
           <PartnerBrand />
-          <Link href="/partners" className="gd-auth-program-link">
+          <Link
+            prefetch={false}
+            href="/partners"
+            className="gd-auth-program-link"
+          >
             Partner program <ArrowUpRight size={16} />
           </Link>
         </header>
         <main id="guide-auth-main">{children}</main>
         <footer className="gd-preview gd-auth-footer">
           <span>IXITRI Partners{!shared && " · local preview"}</span>
-          <Link href="/guide">
+          <Link prefetch={false} href="/guide">
             {shared ? "Open guide dashboard" : "Explore the guide preview"}{" "}
             <ArrowUpRight size={14} />
           </Link>

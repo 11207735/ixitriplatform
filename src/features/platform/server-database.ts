@@ -2,6 +2,7 @@ import "server-only";
 import {
   cleanSharedPlatform as clean,
   createPlatformReadCache,
+  createGuideAccessReader,
   readCleanPlatform,
 } from "./shared-platform-reader";
 import { emptyPlatformState } from "./empty-state";
@@ -114,6 +115,13 @@ export async function clearGuideLoginAttempts(key: string) {
 }
 export async function readGuideTraffic(guideId: string) {
   return (await db()).traffic(guideId);
+}
+const readAccess = createGuideAccessReader();
+export async function readGuideAccess(
+  field: "id" | "code",
+  value: string | null,
+) {
+  return readAccess(await db(), field, value);
 }
 export async function readTrafficTotals() {
   return (await db()).trafficTotals();

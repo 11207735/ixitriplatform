@@ -281,6 +281,10 @@ test("listing identity and discount guards require approved authentic evidence a
     "https://evil.example@www.etsy.com/listing/123456789/test",
     "https://www.etsy.com:444/listing/123456789/test",
     "javascript:alert(1)",
+    `${valid}\r\nX-Injected:yes`,
+    ` ${valid}`,
+    `${valid}\t`,
+    "https://www.etsy.com\\listing\\123456789\\test",
   ])
     expect(validateEtsyListingUrl(url)).toBeNull();
   expect(validateEtsyListingUrl(valid, "999")).toBeNull();

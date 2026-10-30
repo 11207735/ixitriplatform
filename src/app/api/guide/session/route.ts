@@ -24,7 +24,7 @@ import {
   createGuidePassword,
   guideLoginAllowed,
   guidePasswordHash,
-  readSharedPlatform,
+  readSharedPlatformView,
   sharedStorageEnabled,
 } from "@/features/platform/server-database";
 import {
@@ -44,17 +44,16 @@ export async function GET() {
   const jar = await cookies();
   const resetToken = jar.get(resetCookie)?.value;
   const resetId = resetToken ? await readPasswordReset(resetToken) : null;
+  const value = jar.get(setupCookie)?.value;
+  const id = value ? await readGuideToken(value, "setup") : null;
+  const state = resetId || id ? (await readSharedPlatformView()).state : null;
   const resetGuide = resetId
-    ? (await readSharedPlatform()).state.guides.find(
+    ? state?.guides.find(
         (item) => item.id === resetId && item.status === "approved",
       )
     : null;
-  const value = jar.get(setupCookie)?.value;
-  const id = value ? await readGuideToken(value, "setup") : null;
   const guide = id
-    ? (await readSharedPlatform()).state.guides.find(
-        (item) => item.id === id && item.status === "approved",
-      )
+    ? state?.guides.find((item) => item.id === id && item.status === "approved")
     : null;
   return Response.json(
     {
@@ -98,7 +97,7 @@ async function signIn(request: Request, setup: boolean) {
         { error: "Too many sign-in attempts. Try again in 15 minutes." },
         { status: 429, headers: { ...headers, "Retry-After": "900" } },
       );
-    let guide = (await readSharedPlatform()).state.guides.find(
+    let guide = (await readSharedPlatformView()).state.guides.find(
       (item) => item.email.trim().toLowerCase() === email,
     );
     let sessionPasswordHash: string | undefined;
@@ -112,7 +111,7 @@ async function signIn(request: Request, setup: boolean) {
           403,
         );
       const hash = await hashGuidePassword(input.password);
-      guide = (await readSharedPlatform()).state.guides.find(
+      guide = (await readSharedPlatformView()).state.guides.find(
         (item) =>
           item.id === id &&
           item.email.trim().toLowerCase() === email &&
@@ -146,7 +145,7 @@ async function signIn(request: Request, setup: boolean) {
         );
       const hash = await hashGuidePassword(input.password);
       // Recheck after asynchronous hashing in case Admin changed the account.
-      guide = (await readSharedPlatform()).state.guides.find(
+      guide = (await readSharedPlatformView()).state.guides.find(
         (item) =>
           item.id === id &&
           item.email.trim().toLowerCase() === email &&
@@ -167,7 +166,7 @@ async function signIn(request: Request, setup: boolean) {
           "Email or password is incorrect. If your existing account has no saved password, ask IXITRI for a private setup link.",
           401,
         );
-      guide = (await readSharedPlatform()).state.guides.find(
+      guide = (await readSharedPlatformView()).state.guides.find(
         (item) =>
           item.id === guide!.id && item.email.trim().toLowerCase() === email,
       );

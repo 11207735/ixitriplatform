@@ -1,5 +1,7 @@
-import { getPrivateGuideWorkspace } from "@/features/guides/shared-server";
+import { currentGuideId } from "@/features/guides/server-access";
+import { isAdminAuthenticated } from "@/features/platform/admin-auth";
 import {
+  readGuideAccess,
   readGuideTraffic,
   sharedStorageEnabled,
 } from "@/features/platform/server-database";
@@ -12,13 +14,17 @@ export async function GET(request: Request) {
   if (!sharedStorageEnabled())
     return new Response(null, { status: 503, headers });
   // Resolve ownership from the authenticated session on every request, including 304s.
-  const workspace = await getPrivateGuideWorkspace();
-  if (!workspace) return new Response(null, { status: 401, headers });
-  const traffic = await readGuideTraffic(workspace.guide.id);
+  const id = await currentGuideId();
+  if (!id && !(await isAdminAuthenticated()))
+    return new Response(null, { status: 401, headers });
+  const guide = await readGuideAccess("id", id);
+  if (!guide || guide.status !== "approved")
+    return new Response(null, { status: 401, headers });
+  const traffic = await readGuideTraffic(guide.id);
   const metrics = {
-    guideId: workspace.guide.id,
-    visits: workspace.guide.visits + traffic.visits,
-    clicks: workspace.guide.clicks + traffic.clicks,
+    guideId: guide.id,
+    visits: guide.visits + traffic.visits,
+    clicks: guide.clicks + traffic.clicks,
   };
   const etag = `"traffic-${metrics.guideId}-${metrics.visits}-${metrics.clicks}"`;
   return request.headers.get("if-none-match") === etag

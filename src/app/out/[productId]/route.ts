@@ -79,8 +79,12 @@ async function outbound(
   if (
     !/^IX-[A-Z0-9-]{3,30}$/.test(productId) ||
     query.getAll("ref").length !== 1 ||
-    [...query.keys()].some((key) => !["ref", "lang"].includes(key)) ||
-    query.getAll("lang").length > 1
+    [...query.keys()].some(
+      (key) => !["ref", "lang", "preview"].includes(key),
+    ) ||
+    query.getAll("lang").length > 1 ||
+    query.getAll("preview").length > 1 ||
+    (query.has("preview") && query.get("preview") !== "1")
   )
     return Response.json(
       { error: "Invalid outbound request." },
@@ -122,8 +126,9 @@ async function outbound(
     const track =
       shared &&
       source &&
+      !query.has("preview") &&
       isOutboundNavigation(request) &&
-      !(await isPreviewVisitor());
+      !(await isPreviewVisitor(request));
     if (
       track &&
       !(await recordGuideTraffic(
