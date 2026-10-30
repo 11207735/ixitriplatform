@@ -1,5 +1,8 @@
 import "server-only";
-import { readSharedPlatformView } from "@/features/platform/server-database";
+import {
+  readGuideAccess,
+  readSharedPlatformView,
+} from "@/features/platform/server-database";
 import {
   displayPrice,
   getGuideStoreProducts,
@@ -27,6 +30,12 @@ const publicImage = (image: CatalogImage): CatalogImage => ({
       }
     : undefined,
 });
+
+export async function getSharedStorefrontAccess(input: string) {
+  const code = normalizeSharedGuideCode(input);
+  const guide = code ? await readGuideAccess("code", code) : null;
+  return guide ? { guide, revision: guide.revision } : null;
+}
 
 export async function getSharedStorefrontWorkspace(input: string) {
   const code = normalizeSharedGuideCode(input);

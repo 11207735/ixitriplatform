@@ -69,3 +69,59 @@ export function createPlatformReadCache() {
     return current;
   };
 }
+
+type GuideAccess = Pick<
+  PlatformState["guides"][number],
+  "id" | "code" | "status" | "language" | "visits" | "clicks"
+> & { revision: number };
+
+/** Small access views must stay warm even when inline images exceed the full
+ * snapshot cache budget. Dedicated to one DB; retains no binding or session.
+ * Guide fields are unaffected by catalog normalization/message expiration, so
+ * these reads neither normalize nor write the platform. Every hit still checks
+ * the primary revision; authorization remains the caller's responsibility.
+ */
+export function createGuideAccessReader() {
+  type View = {
+    revision: number;
+    selectedGuide: string;
+    id: Map<string, GuideAccess>;
+    code: Map<string, GuideAccess>;
+  };
+  let cached: View | undefined;
+  return async (
+    database: Pick<Database, "read" | "revision">,
+    field: "id" | "code",
+    value: string | null,
+  ) => {
+    const revision = await database.revision();
+    let view = cached;
+    if (!view || view.revision !== revision) {
+      const current = await database.read();
+      view = {
+        revision: current.revision,
+        selectedGuide: current.state.selectedGuide,
+        id: new Map(),
+        code: new Map(),
+      };
+      for (const guide of current.state.guides) {
+        const access = Object.freeze({
+          revision: current.revision,
+          id: guide.id,
+          code: guide.code,
+          status: guide.status,
+          language: guide.language,
+          visits: guide.visits,
+          clicks: guide.clicks,
+        });
+        view.id.set(guide.id, access);
+        view.code.set(guide.code, access);
+      }
+      // Bound retained metadata independently of multi-megabyte image storage.
+      // An older in-flight read must not replace newer authorization metadata.
+      if (!cached || view.revision >= cached.revision)
+        cached = view.id.size <= 5_000 ? view : undefined;
+    }
+    return view[field].get(value ?? view.selectedGuide) ?? null;
+  };
+}

@@ -7,8 +7,11 @@ import {
 } from "@/features/storefront/server";
 import { GuideStorefront } from "@/features/storefront/components/storefront";
 import { catalogCategories } from "@/features/products/catalog";
-import { sharedStorageEnabled } from "@/features/platform/server-database";
-import { getSharedStorefront } from "@/features/storefront/shared-server";
+import {
+  readGuideAccess,
+  sharedStorageEnabled,
+} from "@/features/platform/server-database";
+import { normalizeSharedGuideCode } from "@/features/storefront/shared-contract";
 import { SharedStorefront } from "@/features/storefront/components/shared-storefront";
 import { parseStoreLocale } from "@/features/storefront/rules";
 import { shopCopy } from "@/features/storefront/shop-copy";
@@ -33,13 +36,15 @@ export default async function GuideStorefrontPage({
       parseStoreLocale(typeof query.lang === "string" ? query.lang : undefined)
     ].loading;
   if (sharedStorageEnabled()) {
-    const snapshot = await getSharedStorefront(referralCode);
-    if (!snapshot) notFound();
+    const code = normalizeSharedGuideCode(referralCode);
+    const guide = code ? await readGuideAccess("code", code) : null;
+    if (!guide) notFound();
     return (
       <Suspense fallback={<div className="sf-loading">{loading}</div>}>
         <SharedStorefront
-          key={snapshot.guide.referralCode}
-          initial={snapshot}
+          key={guide.code}
+          referralCode={guide.code}
+          preferredLanguage={guide.language}
         />
       </Suspense>
     );

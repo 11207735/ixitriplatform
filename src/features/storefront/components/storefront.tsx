@@ -46,6 +46,7 @@ export function GuideStorefront({
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const preview = sharedShopPreview || pathname.startsWith("/preview/");
   const source =
     sharedSnapshot || sharedShopPreview
       ? undefined
@@ -107,7 +108,7 @@ export function GuideStorefront({
       previewVideo: productPreviewVideo(product),
       // Destinations are approved on the server; local URLs never enable checkout.
       etsyHref: serverProduct?.etsyAvailable
-        ? `/out/${encodeURIComponent(product.id)}?ref=${encodeURIComponent(guide.referralCode)}&lang=${locale}`
+        ? `/out/${encodeURIComponent(product.id)}?ref=${encodeURIComponent(guide.referralCode)}&lang=${locale}${preview ? "&preview=1" : ""}`
         : undefined,
     };
   }
@@ -129,7 +130,7 @@ export function GuideStorefront({
   return (
     <IXITRIMobileShop
       key={guide.referralCode}
-      engagementEnabled={!!sharedSnapshot && !sharedShopPreview}
+      engagementEnabled={!!sharedSnapshot && !preview}
       profile={{
         id: guide.referralCode,
         name,

@@ -354,7 +354,7 @@ test("the reference-style menu opens a profile locked until Admin grants one edi
     ).toHaveCount(0);
     await expect(menu).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
     await guide.screenshot({
-      path: "docs/previews/guide-profile-menu-390.png",
+      path: "test-results/guide-profile-menu-390.png",
       fullPage: false,
     });
     await menu.getByRole("link", { name: "Edit Profile", exact: true }).click();

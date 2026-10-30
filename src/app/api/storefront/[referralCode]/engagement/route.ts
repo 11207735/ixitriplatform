@@ -9,7 +9,7 @@ import {
   setGuideLike,
   guideLoginAllowed,
 } from "@/features/platform/server-database";
-import { getSharedStorefrontWorkspace } from "@/features/storefront/shared-server";
+import { getSharedStorefrontAccess } from "@/features/storefront/shared-server";
 import { isPreviewVisitor } from "@/features/storefront/preview-visitor";
 import { speculativeTraffic } from "@/features/storefront/traffic-requests";
 import {
@@ -34,13 +34,13 @@ export async function GET(request: Request, { params }: Context) {
     (process.env.IXITRI_SESSION_SECRET?.length ?? 0) < 32
   )
     return new Response(null, { status: 503, headers });
-  const workspace = await getSharedStorefrontWorkspace(
+  const workspace = await getSharedStorefrontAccess(
     (await params).referralCode,
   );
   if (!workspace) return new Response(null, { status: 404, headers });
   if (workspace.guide.status !== "approved")
     return new Response(null, { status: 403, headers });
-  const excluded = await isPreviewVisitor();
+  const excluded = await isPreviewVisitor(request);
   const saved = readVisitor((await cookies()).get(visitorCookie)?.value);
   const visitor = saved ? { id: saved, cookie: "" } : createVisitor();
   const [likes, traffic] = await Promise.all([
@@ -80,7 +80,7 @@ export async function PUT(request: Request, { params }: Context) {
     (process.env.IXITRI_SESSION_SECRET?.length ?? 0) < 32
   )
     return new Response(null, { status: 503, headers });
-  if (await isPreviewVisitor())
+  if (await isPreviewVisitor(request))
     return new Response(null, { status: 403, headers });
   const visitor = readVisitor((await cookies()).get(visitorCookie)?.value);
   if (!visitor) return new Response(null, { status: 403, headers });
@@ -100,7 +100,7 @@ export async function PUT(request: Request, { params }: Context) {
   }
   const code = (await params).referralCode;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const workspace = await getSharedStorefrontWorkspace(code);
+    const workspace = await getSharedStorefrontAccess(code);
     if (!workspace) return new Response(null, { status: 404, headers });
     const id = workspace.guide.id;
     if (

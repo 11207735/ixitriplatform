@@ -167,7 +167,7 @@ test("promo-code confirmation updates only its guide across devices, with $5 per
         .first(),
     ).toBeVisible();
     await abde.screenshot({
-      path: "docs/previews/guide-sale-confirmation-390.png",
+      path: "test-results/guide-sale-confirmation-390.png",
       fullPage: true,
     });
     await salma.goto("/guide/messages");
@@ -279,7 +279,7 @@ test("sale messages keep amounts readable and long details full-width on phones"
       ).toBeLessThanOrEqual(34);
     if (width === 390)
       await message.screenshot({
-        path: "docs/previews/guide-sale-message-390.png",
+        path: "test-results/guide-sale-message-390.png",
       });
   }
   await expect(

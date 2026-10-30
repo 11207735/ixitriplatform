@@ -5,12 +5,14 @@ import { tmpdir, release } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { platformDatabase } from "../../src/features/platform/platform-database";
+import { createGuideAccessReader } from "../../src/features/platform/shared-platform-reader";
 import { openSqliteDatabase } from "../../src/features/platform/sqlite-database";
 import type { SqlDatabase } from "../../src/features/platform/database-driver";
 import { initialPlatformState } from "../fixtures/platform";
 import {
   isOutboundNavigation,
   speculativeTraffic,
+  previewTraffic,
 } from "../../src/features/storefront/traffic-requests";
 
 for (const engine of ["sqlite", "d1"] as const) {
@@ -131,6 +133,60 @@ for (const engine of ["sqlite", "d1"] as const) {
       }
       expect(await store.revision()).toBe(before.revision + 1);
     });
+
+    test("a failed aggregate write rolls back its receipt so a retry records exactly once", async () => {
+      const before = await store.read();
+      const id = before.state.guides[0].id;
+      const eventId = randomUUID();
+      await database
+        .prepare(
+          `CREATE TRIGGER reject_traffic BEFORE INSERT ON guide_traffic
+        BEGIN SELECT RAISE(ABORT, 'traffic-rejected'); END`,
+        )
+        .run();
+      await expect(
+        store.recordTraffic(id, "visit", eventId, before.revision),
+      ).rejects.toThrow();
+      expect(await store.traffic(id)).toEqual({ visits: 0, clicks: 0 });
+      const receipts = await database
+        .prepare("SELECT event_id FROM guide_traffic_receipts WHERE event_id=?")
+        .bind(eventId)
+        .all();
+      expect(receipts.results).toEqual([]);
+      await database.prepare("DROP TRIGGER reject_traffic").run();
+      expect(
+        await store.recordTraffic(id, "visit", eventId, before.revision),
+      ).toBe(true);
+      expect(
+        await store.recordTraffic(id, "visit", eventId, before.revision),
+      ).toBe(true);
+      expect(await store.traffic(id)).toEqual({ visits: 1, clicks: 0 });
+      expect(await store.read()).toEqual(before);
+    });
+
+    test("guide access projects only counters and observes approval changes on the current revision", async () => {
+      const readAccess = createGuideAccessReader();
+      const before = await store.read();
+      const guide = before.state.guides[0];
+      const first = await readAccess(store, "code", guide.code);
+      expect(first).toEqual({
+        revision: before.revision,
+        id: guide.id,
+        code: guide.code,
+        status: guide.status,
+        language: guide.language,
+        visits: guide.visits,
+        clicks: guide.clicks,
+      });
+      expect(await readAccess(store, "id", guide.id)).toBe(first);
+      before.state.guides[0].status = "suspended";
+      await store.save(before.state, before.revision);
+      expect(await readAccess(store, "id", guide.id)).toMatchObject({
+        status: "suspended",
+        revision: before.revision + 1,
+      });
+      expect(await readAccess(store, "code", "GUIDE_UNKNOWN")).toBeNull();
+    });
   });
 }
 
@@ -183,4 +239,20 @@ test("only HTML browser navigations count as outbound clicks", () => {
       }),
     ),
   ).toBe(true);
+});
+
+test("only same-host preview referrers exclude ordinary traffic", () => {
+  for (const [referer, expected] of [
+    ["https://shop.test/preview/shops/IX-G001", true],
+    ["https://shop.test/r/GUIDE_ABDE", false],
+    ["https://elsewhere.test/preview/shops/IX-G001", false],
+    ["invalid", false],
+  ] as const)
+    expect(
+      previewTraffic(
+        new Request("https://shop.test/out/product", {
+          headers: { Host: "shop.test", Referer: referer },
+        }),
+      ),
+    ).toBe(expected);
 });

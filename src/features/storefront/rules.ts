@@ -33,7 +33,9 @@ export function validateEtsyListingUrl(
   value: string | null,
   listingId: string | null = null,
 ): string | null {
-  if (!value) return null;
+  // URL() silently removes tabs/newlines and trims spaces. Such inputs cannot
+  // safely be preserved as an exact HTTP Location header.
+  if (!value || /[\s\\\u0000-\u001f\u007f]/.test(value)) return null;
   try {
     const url = new URL(value);
     const match = url.pathname.match(

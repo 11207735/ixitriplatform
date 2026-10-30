@@ -8,6 +8,7 @@ import { platformDatabase } from "../../src/features/platform/platform-database"
 import {
   cleanSharedPlatform,
   createPlatformReadCache,
+  createGuideAccessReader,
   readCleanPlatform,
 } from "../../src/features/platform/shared-platform-reader";
 import { normalizeSharedProducts } from "../../src/features/platform/shared-products";
@@ -244,4 +245,86 @@ test("image-heavy read benchmark reports work avoided without timing assertions"
       warmWrites: 0,
     }),
   );
+});
+
+test("guide access stays warm for oversized snapshots without retaining private data or writing cleanup", async () => {
+  const state = structuredClone(initialPlatformState);
+  state.sharedGuideShopInitialized = false;
+  state.settings.description = "x".repeat(4_000_001);
+  const f = fixture(state);
+  const access = createGuideAccessReader();
+  const first = await access(f.database, "code", state.guides[0].code);
+  expect(first).toEqual({
+    revision: 1,
+    id: state.guides[0].id,
+    code: state.guides[0].code,
+    status: state.guides[0].status,
+    language: state.guides[0].language,
+    visits: state.guides[0].visits,
+    clicks: state.guides[0].clicks,
+  });
+  expect(Object.isFrozen(first)).toBe(true);
+  for (let i = 0; i < 10; i++)
+    expect(await access(f.database, "id", state.guides[0].id)).toBe(first);
+  expect(await access(f.database, "id", null)).toBe(first);
+  expect(await access(f.database, "code", "GUIDE_UNKNOWN")).toBeNull();
+  expect(f.queries.filter((sql) => sql.includes("LEFT JOIN"))).toHaveLength(1);
+  expect(f.writes()).toBe(0);
+});
+
+test("guide access invalidates approval, codes, selection and baseline counters on revision changes", async () => {
+  const f = fixture();
+  const access = createGuideAccessReader();
+  const first = await access(f.database, "id", null);
+  const next = await f.database.read();
+  next.state.guides[0].status = "suspended";
+  next.state.guides[0].code = "GUIDE_CHANGED";
+  next.state.guides[0].visits += 7;
+  next.state.selectedGuide = next.state.guides[1].id;
+  await f.database.save(next.state, next.revision);
+  expect(await access(f.database, "code", first!.code)).toBeNull();
+  expect(await access(f.database, "code", "GUIDE_CHANGED")).toMatchObject({
+    status: "suspended",
+    visits: first!.visits + 7,
+    revision: next.revision + 1,
+  });
+  expect(await access(f.database, "id", null)).toMatchObject({
+    id: next.state.selectedGuide,
+  });
+});
+
+test("an older in-flight guide read cannot replace newer approval metadata", async () => {
+  const f = fixture();
+  const access = createGuideAccessReader();
+  let release!: () => void;
+  let captured!: () => void;
+  const capturedRead = new Promise<void>((resolve) => {
+    captured = resolve;
+  });
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let first = true;
+  const database = {
+    revision: f.database.revision,
+    async read() {
+      const current = await f.database.read();
+      if (first) {
+        first = false;
+        captured();
+        await hold;
+      }
+      return current;
+    },
+  };
+  const old = access(database, "id", null);
+  await capturedRead;
+  const next = await f.database.read();
+  next.state.guides[0].status = "suspended";
+  await f.database.save(next.state, next.revision);
+  const latest = await access(database, "id", null);
+  expect(latest?.status).toBe("suspended");
+  release();
+  await old;
+  expect(await access(database, "id", null)).toBe(latest);
 });

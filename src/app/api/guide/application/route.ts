@@ -20,6 +20,7 @@ import {
 } from "@/features/platform/admin-auth";
 import {
   readSharedPlatform,
+  readSharedPlatformView,
   saveSharedPlatform,
   saveGuideApplication,
   guidePasswordHash,
@@ -49,7 +50,12 @@ export async function GET() {
       { status: 503, headers },
     );
   const id = await applicant();
-  const guide = (await readSharedPlatform()).state.guides.find(
+  if (!id)
+    return Response.json(
+      { error: "No pending application session." },
+      { status: 401, headers },
+    );
+  const guide = (await readSharedPlatformView()).state.guides.find(
     (item) => item.id === id,
   );
   return guide
